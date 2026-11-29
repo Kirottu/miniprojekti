@@ -15,7 +15,7 @@
 <a href="/auth/logout">Log out</a>
 
 <h1>References</h1>
-<p>View, filter, add, and edit mock references.</p>
+<p>View, filter, add, and edit your references.</p>
 
 <div class="mb-3">
     <input class="form-control"
@@ -84,45 +84,12 @@
     </button>
 </div>
 
-<h2 class="mt-4">Add mock references </h2>
-<div class="row g-2 mb-3">
-    <div class="col-md-2">
-        <input class="form-control" @bind="uusiAvain" placeholder="Key (e.g. VPL11)" />
-    </div>
-
-    <div class="col-md-2">
-        <select class="form-select" @bind="uusiTyyppi">
-            <option value="article">article</option>
-            <option value="book">book</option>
-            <option value="inproceedings">inproceedings</option>
-        </select>
-    </div>
-    <div class="col-md-3">
-        <input class="form-control" @bind="uudetTekijat" placeholder="Authors" />
-    </div>
-    <div class="col-md-3">
-        <input class="form-control" @bind="uusiOtsikko" placeholder="Title" />
-    </div>
-    <div class="col-md-2">
-        <input type="number" class="form-control" @bind="uusiVuosi" />
-    </div>
-</div>
-<button class="btn btn-primary" @onclick="LisaaViite">Add reference</button>
-
 
 
 <ReferenceForm Username="@username"/>
 
 @code {
-    private int seuraavaId = 4;
     private string hakusana = "";
-
-    // Uuden viitteen kentät
-    private string uusiAvain = "";
-    private string uusiTyyppi = "article";
-    private string uudetTekijat = "";
-    private string uusiOtsikko = "";
-    private int uusiVuosi = 2026;
 
     // Muokkaustilan kentät
     private int? muokattavaId = null;
@@ -156,7 +123,6 @@
                 int.TryParse(v.year, out var year) ? year : 0
             )
         ).ToList();
-        seuraavaId = viitteet.Count + 1;
     }
 
     private IEnumerable<MockViite> SuodatetutViitteet =>
@@ -168,24 +134,6 @@
                 v.Tekijat.Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
                 v.Otsikko.Contains(hakusana, StringComparison.OrdinalIgnoreCase));
 
-    private void LisaaViite()
-    {
-        if (string.IsNullOrWhiteSpace(uusiAvain) || string.IsNullOrWhiteSpace(uusiOtsikko))
-            return;
-
-        viitteet.Add(new MockViite(
-            seuraavaId++,
-            uusiAvain.Trim(),
-            uusiTyyppi,
-            uudetTekijat.Trim(),
-            uusiOtsikko.Trim(),
-            uusiVuosi
-        ));
-
-        uusiAvain = "";
-        uudetTekijat = "";
-        uusiOtsikko = "";
-    }
 
     private void AloitaMuokkaus(MockViite viite)
     {

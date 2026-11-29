@@ -71,7 +71,7 @@ class Miniprojekti
         }
 
         var app = builder.Build();
-
+        /*
         // Add temporary test references if the database is empty.
         using (var scope = app.Services.CreateScope())
         {
@@ -129,7 +129,7 @@ class Miniprojekti
                 Console.WriteLine("Test references added to database.");
             }
         }
-
+        */
         // Configure the HTTP request pipeline.
         if (!app.Environment.IsDevelopment())
         {
