@@ -102,6 +102,8 @@
 
   [Parameter]
   public string Username { get; set; } = string.Empty;
+  [Parameter]
+  public string UserId { get; set; } = string.Empty;
   protected override void OnInitialized() => Model ??= new();
 
 
@@ -183,12 +185,16 @@
     Model.Year = _year.ToString();
     Model.Key = _key;
 
+    if (!(await Db.CheckUserExists(UserId)))
+    {
+      await Db.SaveUser(new User(UserId, Username));
+    }
 
     // Save to database
     await Db.SaveReference(
       new Reference(
       Guid.NewGuid(),
-      "test",
+      UserId,
       Model.Type,
       Model.Key
     )

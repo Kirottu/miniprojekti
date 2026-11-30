@@ -147,6 +147,16 @@ public class Database
         return new User(id, name!);
     }
 
+    public async Task<bool> CheckUserExists(String id)
+    {
+        using var c = await Conn();
+
+        string? result = await ScalarAsync(c, "SELECT 1 FROM users WHERE id = $id COLLATE NOCASE LIMIT 1", ("$id", id));
+
+        if (result == null || result.Equals("")) return false;
+        return true;
+    }
+
     public async Task<List<Reference>> GetReferences(String userId)
     {
         using var c = await Conn();
