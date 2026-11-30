@@ -14,23 +14,19 @@
     <fieldset>
       <div class="reference-form">
         <label for="title">Title: </label>
-        <br/>
-        <input type="text" name="title" id="title" class="title" @bind-value="_title"required/>
-        <br/>
+        <input type="text" name="title" id="title" class="form-control title" @bind-value="_title" required/>
         <label for="type">Type: </label>
-        <select name="types" id="type-select" @bind="_type" required>
+        <select class="form-select" name="types" id="type-select" @bind="_type" required>
           <option value="">--Select type--</option>
           @foreach (var type in entryTypes)
           {
               <option value=@type>@type</option>
           }
         </select>
-        <br/>
         <label for="year">Year: </label>
-        <input type="number" min="0" max="2100" step="1" name="year" id="year" @bind-value="_year" required/>
-        <br/>
+        <input type="number" class="form-control" min="0" max="2100" step="1" name="year" id="year" @bind-value="_year" required/>
         <label for="key">Key: </label>
-        <input type="text" name="key" id="key" @bind-value="_key" required/>
+        <input type="text" class="form-control" name="key" id="key" @bind-value="_key" required/>
       </div>
     </fieldset>
     <fieldset>
@@ -41,10 +37,10 @@
         <label for="authorLastName">Surname: </label>
         <input type="text" @bind-value="_authorLastName" name="authorLastName" id="authorLastName" /> *@
         <label for="authorName">Author name:</label>
-        <input type="text" @bind-value="_authorName" name="authorName" id="authorName" />
+        <input type="text" class="form-control" @bind-value="_authorName" name="authorName" id="authorName" />
         
       </div>
-      <button type="button" @onclick="SaveAuthorToForm">Add author</button>
+      <button type="button" class="btn btn-outline-primary" @onclick="SaveAuthorToForm">Add author</button>
       @if (Model?.Authors != null && Model.Authors.Count > 0)
       {
         <p><strong>Added authors:</strong></p>
@@ -53,7 +49,7 @@
           var author = Model.Authors[i];
           <div>
             <p>@author</p>
-            <button type="button" @onclick="() => DeleteAuthorFromForm(author)">X</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteAuthorFromForm(author)">X</button>
           </div>
         }
       }
@@ -70,26 +66,26 @@
         <div>
           <legend>Add new field</legend>
           <label for="addField">New field: </label>
-          <input type="text" list="bibtex-standard-fields" name="addField" id="addField"  @bind-value="_fieldName"/>
+          <input type="text" class="form-control" list="bibtex-standard-fields" name="addField" id="addField" @bind-value="_fieldName"/>
 
           <label for="addFieldValue">Value: </label>
-          <input type="text" name="addFieldValue" id="addFieldValue" @bind-value="_fieldValue"/>
+          <input type="text" class="form-control" name="addFieldValue" id="addFieldValue" @bind-value="_fieldValue"/>
         </div>
         <p class="error">@fieldErrorMsg</p>
-        <button type="button" @onclick="SaveFieldToForm">Add field</button>
+        <button type="button" class="btn btn-outline-primary" @onclick="SaveFieldToForm">Add field</button>
         @if (Model?.Fields != null && Model.Fields.Count > 0)
         {
           <p><strong>Added fields:</strong></p>
           @foreach (string key in Model.Fields.Keys)
           {
             <p><strong>Field:</strong> @key, <strong>Value:</strong> @GetValueFromField(key)</p>
-            <button type="button" @onclick="() => DeleteFieldFromForm(key)">X</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteFieldFromForm(key)">X</button>
           }
         }
       </fieldset>
     </div>
     <div class="reference-form">
-      <input type="submit" value="Add reference" />
+      <input type="submit" class="btn btn-primary" value="Add reference" />
     </div>
   </EditForm>
 </div>
