@@ -151,9 +151,14 @@ public class Database
     {
         using var c = await Conn();
 
-        string? result = await ScalarAsync(c, "SELECT 1 FROM users WHERE id = $id COLLATE NOCASE LIMIT 1", ("$id", id));
+        string? result = await ScalarAsync(
+            c,
+            "SELECT 1 FROM users WHERE id = $id COLLATE NOCASE LIMIT 1",
+            ("$id", id)
+        );
 
-        if (result == null || result.Equals("")) return false;
+        if (result == null || result.Equals(""))
+            return false;
         return true;
     }
 
