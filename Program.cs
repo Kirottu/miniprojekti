@@ -13,7 +13,6 @@ class Miniprojekti
     {
         DotEnv.Load();
         var envVars = DotEnv.Read();
-
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
@@ -37,7 +36,10 @@ class Miniprojekti
 
                 options.Authority = oidcConfig["Authority"];
                 options.ClientId = oidcConfig["ClientId"];
-                options.ClientSecret = envVars["CLIENT_SECRET"];
+
+                options.ClientSecret = envVars.ContainsKey("CLIENT_SECRET")
+                    ? envVars["CLIENT_SECRET"]
+                    : oidcConfig["ClientSecret"];
 
                 options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 options.ResponseType = OpenIdConnectResponseType.Code;
@@ -138,7 +140,7 @@ class Miniprojekti
             app.UseHsts();
         }
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-        app.UseHttpsRedirection();
+        // app.UseHttpsRedirection();
 
         app.UseRouting();
         app.UseAuthentication();
