@@ -27,7 +27,7 @@
            placeholder="Filter sources by key, author, title, or type..." />
 </div>
 
-<!-- Use to create mockup data quickly
+<!-- Use to create mockup data quickly 
 <div class="mt-4">
     <h2>Insert Data</h2>
     <p>Add mockup data to database.</p>
@@ -91,26 +91,27 @@
 </table>
 -->
 
-<!-- Format selector, not fully implemented yet
-<fieldset class="segmented-pill">
-  <legend class="sr-only">Choose an option</legend>
+<!-- Format selector, not fully implemented yet -->
+<div class="mt-4">
+    <h3>Select Style</h3>
+    <fieldset class="segmented-pill">
+    <legend class="sr-only">Choose an option</legend>
 
-  <label>
-    <input type="radio" name="choice" value="1" checked />
-    <span>Select 1</span>
-  </label>
+    @foreach (var option in Options)
+    {
+        <label>
+        <input type="radio"
+                name="citationStyleChoice"
+                value="@option"
+                checked="@(citationStyleChoice == option)"
+                @onchange="OnCitationStyleChanged" />
+        <span>@option</span>
+        </label>
+    }
 
-  <label>
-    <input type="radio" name="choice" value="2" />
-    <span>Select 2</span>
-  </label>
+    </fieldset>
+</div>
 
-  <label>
-    <input type="radio" name="choice" value="3" />
-    <span>Select 3</span>
-  </label>
-</fieldset>
--->
 
 <table class="table table-striped align-middle">
     <thead>
@@ -127,7 +128,7 @@
             <tr>
                 <td><code>@viite.Key</code></td>
                 <td>@viite.EntryType</td>
-                <td>@viite.ToFormattedString(BibSharp.Utilities.CitationStyle.Mla)</td>
+                <td>@viite.ToFormattedString(@citationStyle)</td>
                 <td>
                     <button class="btn btn-outline-primary btn-sm me-1" @onclick="">Edit</button>
                     <button class="btn btn-outline-danger btn-sm" @onclick='() => PoistaViite(viite["id"]!)''>Delete</button>
@@ -165,6 +166,39 @@
 
     private string username = "";
     private string userID = "";
+
+    private BibSharp.Utilities.CitationStyle citationStyle = BibSharp.Utilities.CitationStyle.Mla;
+    private string citationStyleChoice = "Mla";
+    private readonly string[] Options = [
+            "Apa", 
+            "Chicago", 
+            "Harvard", 
+            "Ieee", 
+            "Mla"
+        ];
+    private void OnCitationStyleChanged(ChangeEventArgs e)
+    {
+        switch(e.Value?.ToString())
+        {
+            case "Apa":
+                citationStyle = BibSharp.Utilities.CitationStyle.Apa;
+                break;
+            case "Chicago":
+                citationStyle = BibSharp.Utilities.CitationStyle.Chicago;
+                break;
+            case "Harvard":
+                citationStyle = BibSharp.Utilities.CitationStyle.Harvard;
+                break;
+            case "Ieee":
+                citationStyle = BibSharp.Utilities.CitationStyle.Ieee;
+                break;
+            case "Mla":
+                citationStyle = BibSharp.Utilities.CitationStyle.Mla;
+                break;
+            default:
+                break;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
