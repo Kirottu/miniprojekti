@@ -41,7 +41,7 @@ jobs:
 
       - name: Install Robot Framework dependencies
         working-directory: robot
-        run: uv sync --frozen
+        run: uv sync --frozen --no-install-project
 
       - name: Run Robot Framework tests
         env:
