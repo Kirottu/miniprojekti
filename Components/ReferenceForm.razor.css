@@ -33,25 +33,22 @@ label {
     background-color: #dee2e6;
     margin-bottom: 5px;
     display: flex;
+    height: 2rem;
+    align-items: center;
+}
+
+.listDiv > button {
+    height: 100%;
+    background-color: darkgrey;
+    font-size: small;
+    border: none;
 }
 
 .listDiv > p {
     margin-left: 5px;
-    top: 50%;
+    padding-top: 1rem;
 }
 
 .error {
     color: red;
-}
-
-.input-validation-error {
-    border-color: #dc3545 !important;
-    background-color: #fff5f5;
-}
-
-.field-validation-error {
-    color: #dc3545;
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-    display: block;
 }
