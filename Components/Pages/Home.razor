@@ -244,18 +244,33 @@
         string.IsNullOrWhiteSpace(hakusana)
             ? viitteetOikeat
             : viitteetOikeat.Where(v =>
-                v.Key.Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
-                v.EntryType.ToString().Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
-                v.Authors.Any(
-                    (a) => 
+                {
+                    string[] hakusanat = hakusana.Split(" ");
+                    int validAmount = 0;
+                    foreach (string hsana in hakusanat)
+                    {
+                        if (
+                            v.Key.Contains(hsana, StringComparison.OrdinalIgnoreCase) ||
+                            v.EntryType.ToString().Contains(hsana, StringComparison.OrdinalIgnoreCase) ||
+                            v.Authors.Any(
+                                (a) => 
+                                    {
+                                        if (a.FirstName != null && a.FirstName.Contains(hsana, StringComparison.OrdinalIgnoreCase)) return true;
+                                        if (a.MiddleName != null && a.MiddleName.Contains(hsana, StringComparison.OrdinalIgnoreCase)) return true;
+                                        if (a.LastName != null && a.LastName.Contains(hsana, StringComparison.OrdinalIgnoreCase)) return true;
+                                        return false;
+                                    }
+                            ) ||
+                            (v.Title != null ? v.Title!.Contains(hsana, StringComparison.OrdinalIgnoreCase) : false)
+                        )
                         {
-                            if (a.FirstName != null && a.FirstName.Contains(hakusana, StringComparison.OrdinalIgnoreCase)) return true;
-                            if (a.MiddleName != null && a.MiddleName.Contains(hakusana, StringComparison.OrdinalIgnoreCase)) return true;
-                            if (a.LastName != null && a.LastName.Contains(hakusana, StringComparison.OrdinalIgnoreCase)) return true;
-                            return false;
+                            validAmount++;
                         }
-                ) ||
-                (v.Title != null ? v.Title!.Contains(hakusana, StringComparison.OrdinalIgnoreCase) : false)
+                    }
+                    if (validAmount >= hakusanat.Length)
+                        return true;
+                    return false;
+                }                
             );
 
 
