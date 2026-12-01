@@ -27,7 +27,7 @@
            placeholder="Filter sources by key, author, title, or type..." />
 </div>
 
-<!-- Use to create mockup data quickly 
+<!-- Use to create mockup data quickly -->
 <div class="mt-4">
     <h2>Insert Data</h2>
     <p>Add mockup data to database.</p>
@@ -35,7 +35,6 @@
         Insert Data
     </button>
 </div>
--->
 
 <!-- Previous implementation
 <table class="table table-striped align-middle">
@@ -308,33 +307,7 @@
 
     private async Task ExportBibTeX()
     {
-        List<BibEntry> bibEntries = [];
-
-        foreach (var viite in viitteet)
-        {
-            var entryType = viite.Tyyppi switch
-            {
-                "book" => EntryType.Book,
-                "inproceedings" => EntryType.InProceedings,
-                _ => EntryType.Article
-            };
-
-            var entry = new BibEntry(entryType)
-            {
-                Key = viite.Avain,
-                Title = viite.Otsikko,
-                Year = viite.Vuosi
-            };
-
-            foreach (var author in viite.Tekijat.Split(
-                " and ", StringSplitOptions.RemoveEmptyEntries))
-            {
-                entry.AddAuthor(
-                    new BibSharp.Models.Author(author.Trim(), "", ""));
-            }
-
-            bibEntries.Add(entry);
-        }
+        List<BibEntry> bibEntries = SuodatetutOikeatViitteet.ToList();
 
         using var writer = new StringWriter();
         var manager = new BibManager(writer);
