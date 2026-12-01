@@ -35,3 +35,22 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build --verbosity normal
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Robot Framework dependencies
+        working-directory: robot
+        run: uv sync --frozen
+
+      - name: Run Robot Framework tests
+        env:
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+        run: |
+          dotnet run --launch-profile http --no-build > app.log 2>&1 &
+          APP_PID=$!
+          sleep 5
+          uv run --directory robot robot -d results smoke.robot
+          EXIT_CODE=$?
+          kill $APP_PID || true
+          exit $EXIT_CODE

@@ -38,6 +38,8 @@ class Miniprojekti
                 options.Authority = oidcConfig["Authority"];
                 options.ClientId = oidcConfig["ClientId"];
 
+                options.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable; //Robotframework does not support Pushed Authorization Requests (PAR) yet, so we disable it for now
+
                 options.ClientSecret = envVars.ContainsKey("CLIENT_SECRET")
                     ? envVars["CLIENT_SECRET"]
                     : oidcConfig["ClientSecret"];
