@@ -134,7 +134,12 @@ public class BibManager
             foreach (string author in reference.authors)
             {
                 string[] split = author.Split(" ");
-                newEntry.AddAuthor(new Author(split[split.Length - 1], split[0]));
+                if (split.Length == 1)
+                    newEntry.AddAuthor(new Author(split[0]));
+                else if (split.Length == 2)
+                    newEntry.AddAuthor(new Author(split[split.Length - 1], split[0]));
+                else
+                    newEntry.AddAuthor(new Author(split[split.Length - 1], split[0], split[1]));
             }
             ;
         }
