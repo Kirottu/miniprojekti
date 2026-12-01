@@ -29,6 +29,21 @@ label {
     margin-bottom: 4px;
 }
 
+.listDiv {
+    background-color: #dee2e6;
+    margin-bottom: 5px;
+    display: flex;
+}
+
+.listDiv > p {
+    margin-left: 5px;
+    top: 50%;
+}
+
+.error {
+    color: red;
+}
+
 .input-validation-error {
     border-color: #dc3545 !important;
     background-color: #fff5f5;

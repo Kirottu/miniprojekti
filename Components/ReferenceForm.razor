@@ -14,7 +14,8 @@
     <fieldset>
       <div class="reference-form">
         <label for="title">Title: </label>
-        <input type="text" name="title" id="title" class="form-control title" @bind-value="_title" required/>
+        <input type="text" name="title" id="title" class="form-control title" @bind-value="_title" @onblur="handleTitleBlur" required/>
+        <p class="error">@titleErrorMsg</p>
         <label for="type">Type: </label>
         <select class="form-select" name="types" id="type-select" @bind="_type" required>
           <option value="">--Select type--</option>
@@ -26,7 +27,9 @@
         <label for="year">Year: </label>
         <input type="number" class="form-control" min="0" max="2100" step="1" name="year" id="year" @bind-value="_year" required/>
         <label for="key">Key: </label>
-        <input type="text" class="form-control" name="key" id="key" @bind-value="_key" required/>
+        <input type="text" class="form-control" name="key" id="key" @bind-value="_key" @onblur="handleKeyBlur" required/>
+
+        <p class="error">@keyErrorMsg</p>
       </div>
     </fieldset>
     <fieldset>
@@ -41,15 +44,17 @@
         
       </div>
       <button type="button" class="btn btn-outline-primary" @onclick="SaveAuthorToForm">Add author</button>
+      <p>@authorErrorMsg</p>
       @if (Model?.Authors != null && Model.Authors.Count > 0)
       {
         <p><strong>Added authors:</strong></p>
         @for (int i = 0; i < Model.Authors.Count; i++)
         {
+          
           var author = Model.Authors[i];
-          <div>
-            <p>@author</p>
+          <div class="listDiv">
             <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteAuthorFromForm(author)">X</button>
+            <p>@author</p>
           </div>
         }
       }
@@ -78,8 +83,10 @@
           <p><strong>Added fields:</strong></p>
           @foreach (string key in Model.Fields.Keys)
           {
-            <p><strong>Field:</strong> @key, <strong>Value:</strong> @GetValueFromField(key)</p>
-            <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteFieldFromForm(key)">X</button>
+            <div class="listDiv">
+              <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteFieldFromForm(key)">X</button>
+              <p><strong>Field:</strong> @key <strong>Value:</strong> @GetValueFromField(key)</p>
+            </div>
           }
         }
       </fieldset>
@@ -89,7 +96,7 @@
     </div>
   </EditForm>
 </div>
-<p>@test</p>
+
 
 @code {
 
@@ -162,20 +169,36 @@
   private string fieldErrorMsg = string.Empty;
   private string _fieldValue = string.Empty;
 
-  private String test = "";
+  private string titleErrorMsg = string.Empty;
+  private string keyErrorMsg = string.Empty;
+
+  private String authorErrorMsg = "";
   private async Task HandleSubmit()
   {
 
     if (Model == null) return;
     if (Model.Authors.Count < 1) {
-      test = "Kirjoittajia tulisi olla enemmän kuin 1";
+      authorErrorMsg = "There should be more than 1 author.";
+      return;
+    }
+    string newTitle = _title.Trim();
+    string newKey = _key.Trim();
+    if (String.IsNullOrWhiteSpace(newTitle))
+    {
+      titleErrorMsg = "Title can't be empty";
+      return;
+    }
+    if (String.IsNullOrWhiteSpace(newKey))
+    {
+      keyErrorMsg = "Key can't be empty";
       return;
     }
 
-    Model.Title = _title;
+
+    Model.Title = newTitle;
     Model.Type = _type;
     Model.Year = _year.ToString();
-    Model.Key = _key;
+    Model.Key = newKey;
 
     if (!(await Db.CheckUserExists(UserId)))
     {
@@ -223,17 +246,35 @@
 
     await Db.SaveReference(newReference);
 
+    Model.Title = String.Empty;
     Model.Type = String.Empty;
-    //Model.Authors = new List<(string, string)>();
+    Model.Year = String.Empty;
+    Model.Key = String.Empty;
     Model.Authors = new List<string>();
     Model.Fields = new Dictionary<string, string>();
 
-    test = "Submit painettu, näytetään tietoa lisätystä lähteestä tulevaisuudessa";
+    _title = string.Empty;
+    _type = "";
+    _year = 2026;
+    _key = string.Empty;
+    _authorName = string.Empty;
+    _fieldName = string.Empty;
+    _fieldValue = string.Empty;
+
+    authorErrorMsg = "";
+    fieldErrorMsg = "";
   }
 
   private void SaveAuthorToForm()
   {
-    Model?.Authors.Add(_authorName.Trim());
+    authorErrorMsg = "";
+    string name = _authorName.Trim();
+    if (String.IsNullOrWhiteSpace(name))
+    {
+      authorErrorMsg = "Author name cannot consist of only whitespace.";
+      return;
+    }
+    Model?.Authors.Add(name);
     _authorName = string.Empty;
 
   }
@@ -272,16 +313,34 @@
     Model.Fields.Remove(key);
   }
 
-    private string? GetValueFromField(string field)
-    {
-        string? value = "";
-        Model?.Fields.TryGetValue(field, out value);
+  private string? GetValueFromField(string field)
+  {
+    string? value = "";
+    Model?.Fields.TryGetValue(field, out value);
 
-        return value;
+    return value;
+  }
+
+  private void handleTitleBlur()
+  {
+    titleErrorMsg = "";
+    if (String.IsNullOrWhiteSpace(_title.Trim()))
+    {
+      titleErrorMsg = "Title can't be empty";
+    }
+  }
+
+    private void handleKeyBlur()
+    {
+      keyErrorMsg = "";
+      if (String.IsNullOrWhiteSpace(_key.Trim()))
+      {
+        keyErrorMsg = "Key can't be empty";
+      }
     }
 
 
-  public class FormReference
+    public class FormReference
     {
         [Required]
         public string? Title { get; set; }
@@ -293,7 +352,6 @@
         public string? Key { get; set; }
         [Required(ErrorMessage = "There should be at least 1 author")]
         [MinLength(1, ErrorMessage = "There should be at least 1 author")]
-        //public List<(string firstName, string surname)> Authors { get; set; } = new List<(string, string)>();
         public List<string> Authors { get; set; } = new List<string>();
 
         public Dictionary<String, String> Fields = new Dictionary<string, string>();
