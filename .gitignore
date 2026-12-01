@@ -491,3 +491,9 @@ references.bib
 .tmp/
 database.db*
 .csharpier/
+
+
+# Robot Framework & uv
+.venv/
+robot/.venv/
+robot/results/
