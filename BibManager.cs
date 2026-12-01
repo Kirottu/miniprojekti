@@ -139,6 +139,8 @@ public class BibManager
             ;
         }
 
+        newEntry["id"] = reference.id.ToString();
+
         return newEntry;
     }
 
