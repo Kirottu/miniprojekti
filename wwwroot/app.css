@@ -58,3 +58,55 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.segmented-pill {
+  display: inline-flex;
+  padding: 0;
+  margin: 0;
+  margin-top: 15px;
+  margin-bottom: 15px;
+  border: 1.5px solid #111;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.segmented-pill label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.segmented-pill label + label {
+  border-left: 1.5px solid #111;
+}
+
+.segmented-pill input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Highlight the selected segment */
+.segmented-pill label:has(input:checked) {
+  background: #111;
+  color: #fff;
+}
+
+/* Keyboard focus ring */
+.segmented-pill label:has(input:focus-visible) {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

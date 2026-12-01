@@ -1,9 +1,12 @@
 ﻿@page "/"
 @rendermode InteractiveServer
-@using BibSharp
-@using Microsoft.JSInterop
+@using System.Linq
 @using System.Security.Claims
+@using BibSharp
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Http.Features
+@using Microsoft.JSInterop
+@using Microsoft.VisualBasic
 @inject Database Db
 @inject IJSRuntime JS
 @inject AuthenticationStateProvider Auth
@@ -24,6 +27,17 @@
            placeholder="Filter sources by key, author, title, or type..." />
 </div>
 
+<!-- Use to create mockup data quickly
+<div class="mt-4">
+    <h2>Insert Data</h2>
+    <p>Add mockup data to database.</p>
+    <button class="btn btn-primary" @onclick="InsertMockupData">
+        Insert Data
+    </button>
+</div>
+-->
+
+<!-- Previous implementation
 <table class="table table-striped align-middle">
     <thead>
         <tr>
@@ -36,7 +50,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var viite in SuodatetutViitteet)
+        @foreach (MockViite viite in SuodatetutViitteet)
         {
             if (muokattavaId == viite.Id)
             {
@@ -75,6 +89,53 @@
         }
     </tbody>
 </table>
+-->
+
+<!-- Format selector, not fully implemented yet
+<fieldset class="segmented-pill">
+  <legend class="sr-only">Choose an option</legend>
+
+  <label>
+    <input type="radio" name="choice" value="1" checked />
+    <span>Select 1</span>
+  </label>
+
+  <label>
+    <input type="radio" name="choice" value="2" />
+    <span>Select 2</span>
+  </label>
+
+  <label>
+    <input type="radio" name="choice" value="3" />
+    <span>Select 3</span>
+  </label>
+</fieldset>
+-->
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Key</th>
+            <th>Type</th>
+            <th>Info</th>
+            <th style="width: 180px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (BibEntry viite in @viitteetOikeat)
+        {
+            <tr>
+                <td><code>@viite.Key</code></td>
+                <td>@viite.EntryType</td>
+                <td>@viite.ToFormattedString(BibSharp.Utilities.CitationStyle.Mla)</td>
+                <td>
+                    <button class="btn btn-outline-primary btn-sm me-1" @onclick="">Edit</button>
+                    <button class="btn btn-outline-danger btn-sm" @onclick='() => PoistaViite(viite["id"]!)''>Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
 
 <div class="mt-4">
     <h2>Export references</h2>
@@ -100,6 +161,7 @@
     private int muokkausVuosi = 2026;
 
     private List<MockViite> viitteet = [];
+    private List<BibEntry> viitteetOikeat = [];
 
     private string username = "";
     private string userID = "";
@@ -110,19 +172,30 @@
         var user = state.User;
         username = user.FindFirst("name")!.Value;
         userID = user.FindFirst("sub")!.Value;
-        
-        var tietokannanViitteet = await Db.GetReferences(userID);
 
+        UpdateReferences();
+
+        /* Old implementation
         viitteet = tietokannanViitteet.Select((v, index) =>
-            new MockViite(
-                index + 1,
-                v.citekey,
-                v.entrytype,
-                string.Join(" and ", v.authors ?? []),
-                v.title ?? "",
-                int.TryParse(v.year, out var year) ? year : 0
-            )
+        new MockViite(
+        index + 1,
+        v.citekey,
+        v.entrytype,
+        string.Join(" and ", v.authors ?? []),
+        v.title ?? "",
+        int.TryParse(v.year, out var year) ? year : 0
+        )
         ).ToList();
+        */
+    }
+
+    private async void UpdateReferences()
+    {
+        var tietokannanViitteet = await Db.GetReferences(userID);
+        viitteetOikeat = tietokannanViitteet
+                                .Select((r) => BibManager.DatabaseReferenceToBibEntry(r))
+                                .OfType<BibEntry>()
+                                .ToList();
     }
 
     private IEnumerable<MockViite> SuodatetutViitteet =>
@@ -175,6 +248,12 @@
             muokattavaId = null;
     }
 
+    private async Task PoistaViite(string id)
+    {
+        await Db.DeleteReference(id);
+        UpdateReferences();
+    }
+
     private async Task ExportBibTeX()
     {
         List<BibEntry> bibEntries = [];
@@ -211,6 +290,26 @@
         manager.GenerateBibTeXFile(bibEntries);
 
         await JS.InvokeVoidAsync("downloadBibTeX", writer.ToString());
+    }
+
+    private async Task InsertMockupData()
+    {
+        await Db.SaveUser(new User(@userID, @username));
+        await Db.SaveReference(
+            new Reference(
+                Guid.NewGuid(),
+                @userID,
+                "article",
+                "key-03"
+            )
+            {
+            authors = new List<string>(["Yrtti Voi", "Ketch Uppi"]),
+            title = "The Amazing Article",
+            year = "2005",
+            }
+        );
+
+        UpdateReferences();
     }
 
     public record MockViite(int Id, string Avain, string Tyyppi, string Tekijat, string Otsikko, int Vuosi);
