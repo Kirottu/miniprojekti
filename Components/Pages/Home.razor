@@ -123,7 +123,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (BibEntry viite in @viitteetOikeat)
+        @foreach (BibEntry viite in @SuodatetutOikeatViitteet)
         {
             <tr>
                 <td><code>@viite.Key</code></td>
@@ -240,6 +240,24 @@
                 v.Tyyppi.Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
                 v.Tekijat.Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
                 v.Otsikko.Contains(hakusana, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<BibEntry> SuodatetutOikeatViitteet =>
+        string.IsNullOrWhiteSpace(hakusana)
+            ? viitteetOikeat
+            : viitteetOikeat.Where(v =>
+                v.Key.Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
+                v.EntryType.ToString().Contains(hakusana, StringComparison.OrdinalIgnoreCase) ||
+                v.Authors.Any(
+                    (a) => 
+                        {
+                            if (a.FirstName != null && a.FirstName.Contains(hakusana, StringComparison.OrdinalIgnoreCase)) return true;
+                            if (a.MiddleName != null && a.MiddleName.Contains(hakusana, StringComparison.OrdinalIgnoreCase)) return true;
+                            if (a.LastName != null && a.LastName.Contains(hakusana, StringComparison.OrdinalIgnoreCase)) return true;
+                            return false;
+                        }
+                ) ||
+                (v.Title != null ? v.Title!.Contains(hakusana, StringComparison.OrdinalIgnoreCase) : false)
+            );
 
 
     private void AloitaMuokkaus(MockViite viite)
