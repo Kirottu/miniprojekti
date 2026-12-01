@@ -65,7 +65,7 @@ h1:focus {
   margin: 0;
   margin-top: 15px;
   margin-bottom: 15px;
-  border: 1.5px solid #111;
+  border: 1.5px solid #1b6ec2;
   border-radius: 9999px;
   overflow: hidden;
 }
@@ -81,7 +81,7 @@ h1:focus {
 }
 
 .segmented-pill label + label {
-  border-left: 1.5px solid #111;
+  border-left: 1.5px solid #1b6ec2;
 }
 
 .segmented-pill input[type="radio"] {
@@ -92,7 +92,7 @@ h1:focus {
 
 /* Highlight the selected segment */
 .segmented-pill label:has(input:checked) {
-  background: #111;
+  background: #1b6ec2;
   color: #fff;
 }
 
@@ -109,4 +109,10 @@ h1:focus {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+.references-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px;
 }

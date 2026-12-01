@@ -12,12 +12,16 @@
 @inject AuthenticationStateProvider Auth
 @inject NavigationManager NavigationManager
 
-<p>Hello, @username</p>
-<p>User ID: @userID</p>
+<div class="references-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <strong>Hello, @username</strong>
+            <div class="text-muted small">User ID: @userID</div>
+        </div>
+        <a href="/auth/logout" class="btn btn-outline-secondary btn-sm">Log out</a>
+    </div>
 
-<a href="/auth/logout">Log out</a>
-
-<h1>References</h1>
+    <h1>References</h1>
 <p>View, filter, add, and edit your references.</p>
 
 <div class="mb-3">
@@ -93,7 +97,7 @@
 
 <!-- Format selector, not fully implemented yet -->
 <div class="mt-4">
-    <h3>Select Style</h3>
+    <h2>Select citation style</h2>
     <fieldset class="segmented-pill">
     <legend class="sr-only">Choose an option</legend>
 
@@ -113,8 +117,8 @@
 </div>
 
 
-<table class="table table-striped align-middle">
-    <thead>
+<table class="table table-striped table-hover table-bordered align-middle">
+    <thead class="table-light">
         <tr>
             <th>Key</th>
             <th>Type</th>
@@ -149,6 +153,7 @@
 
 
 <ReferenceForm Username="@username" UserId="@userID" />
+</div>
 
 @code {
     private string hakusana = "";
