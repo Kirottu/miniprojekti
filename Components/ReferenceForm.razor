@@ -1,6 +1,7 @@
 @using System.ComponentModel
 @using System.ComponentModel.DataAnnotations
 @using System.Linq
+@using System.Net.Sockets
 @using miniprojekti.Components.Pages
 @inject ILogger<ReferenceForm> Logger
 @inject Database Db
@@ -13,23 +14,19 @@
     <fieldset>
       <div class="reference-form">
         <label for="title">Title: </label>
-        <br/>
-        <input type="text" name="title" id="title" class="title" @bind-value="_title"required/>
-        <br/>
+        <input type="text" name="title" id="title" class="form-control title" @bind-value="_title" required/>
         <label for="type">Type: </label>
-        <select name="types" id="type-select" @bind="_type" required>
+        <select class="form-select" name="types" id="type-select" @bind="_type" required>
           <option value="">--Select type--</option>
           @foreach (var type in entryTypes)
           {
-            <option value=@type>@type</option>
+              <option value=@type>@type</option>
           }
         </select>
-        <br/>
         <label for="year">Year: </label>
-        <input type="number" min="0" max="2100" step="1" name="year" id="year" @bind-value="_year" required/>
-        <br/>
+        <input type="number" class="form-control" min="0" max="2100" step="1" name="year" id="year" @bind-value="_year" required/>
         <label for="key">Key: </label>
-        <input type="text" name="key" id="key" @bind-value="_key" required/>
+        <input type="text" class="form-control" name="key" id="key" @bind-value="_key" required/>
       </div>
     </fieldset>
     <fieldset>
@@ -40,16 +37,20 @@
         <label for="authorLastName">Surname: </label>
         <input type="text" @bind-value="_authorLastName" name="authorLastName" id="authorLastName" /> *@
         <label for="authorName">Author name:</label>
-        <input type="text" @bind-value="_authorName" name="authorName" id="authorName" />
+        <input type="text" class="form-control" @bind-value="_authorName" name="authorName" id="authorName" />
         
       </div>
-      <button type="button" @onclick="SaveAuthorToForm">Add author</button>
+      <button type="button" class="btn btn-outline-primary" @onclick="SaveAuthorToForm">Add author</button>
       @if (Model?.Authors != null && Model.Authors.Count > 0)
       {
         <p><strong>Added authors:</strong></p>
         @for (int i = 0; i < Model.Authors.Count; i++)
         {
-          <p>@Model.Authors[i] </p>
+          var author = Model.Authors[i];
+          <div>
+            <p>@author</p>
+            <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteAuthorFromForm(author)">X</button>
+          </div>
         }
       }
     </fieldset>
@@ -65,31 +66,26 @@
         <div>
           <legend>Add new field</legend>
           <label for="addField">New field: </label>
-          <input type="text" list="bibtex-standard-fields" name="addField" id="addField"  @bind-value="_fieldName"/>
-
-          <!-- Voisi mahdollisesti myös käyttää select
-          <select name="addField" id="addField">
-            <option value="test">Test</option>
-          </select>
-          -->
+          <input type="text" class="form-control" list="bibtex-standard-fields" name="addField" id="addField" @bind-value="_fieldName"/>
 
           <label for="addFieldValue">Value: </label>
-          <input type="text" name="addFieldValue" id="addFieldValue" @bind-value="_fieldValue"/>
+          <input type="text" class="form-control" name="addFieldValue" id="addFieldValue" @bind-value="_fieldValue"/>
         </div>
         <p class="error">@fieldErrorMsg</p>
-        <button type="button" @onclick="SaveFieldToForm">Add field</button>
-        @if (Model?.Fields != null && Model.Fields.ToList().Count > 0)
+        <button type="button" class="btn btn-outline-primary" @onclick="SaveFieldToForm">Add field</button>
+        @if (Model?.Fields != null && Model.Fields.Count > 0)
         {
           <p><strong>Added fields:</strong></p>
           @foreach (string key in Model.Fields.Keys)
           {
-              <p><strong>Field:</strong> @key, <strong>Value:</strong> @GetValueFromField(key)</p>
+            <p><strong>Field:</strong> @key, <strong>Value:</strong> @GetValueFromField(key)</p>
+            <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteFieldFromForm(key)">X</button>
           }
         }
       </fieldset>
     </div>
     <div class="reference-form">
-      <input type="submit" value="Add reference" />
+      <input type="submit" class="btn btn-primary" value="Add reference" />
     </div>
   </EditForm>
 </div>
@@ -102,6 +98,8 @@
 
   [Parameter]
   public string Username { get; set; } = string.Empty;
+  [Parameter]
+  public string UserId { get; set; } = string.Empty;
   protected override void OnInitialized() => Model ??= new();
 
 
@@ -109,9 +107,6 @@
   private string _type = "";
   private int _year = 2026;
   private string _key = string.Empty;
-
-  //private string _authorFirstName = string.Empty;
-  //private string _authorLastName = string.Empty;
   private string _authorName = string.Empty;
 
 
@@ -140,13 +135,12 @@
   "annote",
   "booktitle",
   "chapter",
-  "crossref",
+  //"crossref",
   "edition",
-  "editor",
+  //"editor",
   "howpublished",
   "institution",
   "journal",
-  "key",
   "month",
   "note",
   "number",
@@ -161,8 +155,8 @@
   "url",
   "isbn",
   "issn",
-  "eprint",
-  "urldate"
+  //"eprint",
+  //"urldate"
   ];
   private string _fieldName = string.Empty;
   private string fieldErrorMsg = string.Empty;
@@ -183,12 +177,15 @@
     Model.Year = _year.ToString();
     Model.Key = _key;
 
+    if (!(await Db.CheckUserExists(UserId)))
+    {
+      await Db.SaveUser(new User(UserId, Username));
+    }
 
     // Save to database
-    await Db.SaveReference(
-      new Reference(
+    Reference newReference = new Reference(
       Guid.NewGuid(),
-      "test",
+      UserId,
       Model.Type,
       Model.Key
     )
@@ -196,9 +193,36 @@
       authors = Model.Authors,
       title = Model.Title,
       year = Model.Year,
-    }
-    );
-    
+      address = GetValueFromField("address"),
+      annote = GetValueFromField("annote"),
+      booktitle = GetValueFromField("booktitle"),
+      chapter = GetValueFromField("chapter"),
+      //crossref = GetValueFromField(""),
+      edition = GetValueFromField("edition"),
+      //editor = GetValueFromField(""),
+      howpublished = GetValueFromField("howpublished"),
+      institution = GetValueFromField("institution"),
+      journal = GetValueFromField("journal"),
+      month = GetValueFromField("month"),
+      note = GetValueFromField("note"),
+      number = GetValueFromField("number"),
+      organization = GetValueFromField("organization"),
+      pages = GetValueFromField("pages"),
+      publisher = GetValueFromField("publisher"),
+      school = GetValueFromField("school"),
+      series = GetValueFromField("series"),
+      volume = GetValueFromField("volume"),
+      // Other widely used fields
+      doi  = GetValueFromField("doi"),
+      url  = GetValueFromField("url"),
+      isbn  = GetValueFromField("isbn"),
+      issn  = GetValueFromField("issn"),
+      //eprint = GetValueFromField(""),
+      //urldate = GetValueFromField(""),
+    };
+
+    await Db.SaveReference(newReference);
+
     Model.Type = String.Empty;
     //Model.Authors = new List<(string, string)>();
     Model.Authors = new List<string>();
@@ -209,14 +233,14 @@
 
   private void SaveAuthorToForm()
   {
-    // Save name into form
-    //Model?.Authors.Add((_authorFirstName.Trim(), _authorLastName.Trim()));
     Model?.Authors.Add(_authorName.Trim());
     _authorName = string.Empty;
 
-    @* _authorFirstName = string.Empty;
-    _authorLastName = string.Empty; *@
-
+  }
+  private void DeleteAuthorFromForm(string author)
+  {
+    if (Model == null) return;
+    Model.Authors.Remove(author);
   }
 
   private void SaveFieldToForm()
@@ -241,44 +265,38 @@
     _fieldValue = string.Empty;
   }
 
-  private string? GetValueFromField(string field)
+  private void DeleteFieldFromForm(string key)
   {
-    string? value = "";
-    Model?.Fields.TryGetValue(field, out value);
+    if (Model == null) return;
 
-    return value;
+    Model.Fields.Remove(key);
   }
 
-  // This is to add mock reference to test functionality
-  /*
-  [Parameter]
-  public EventCallback<(string? title, string? type, string? key, List<(string firstName, string surname)> authors, Dictionary<string, string> fields)> OnReferenceAdd { get; set; }
+    private string? GetValueFromField(string field)
+    {
+        string? value = "";
+        Model?.Fields.TryGetValue(field, out value);
 
-  private async Task AddMockReference(string? title, string? type, string? key, List<(string firstName, string surname)> authors, Dictionary<string, string> fields)
-  {
-    
-    await OnReferenceAdd.InvokeAsync((title, type, key, authors, fields));
-  }
-  */
+        return value;
+    }
+
 
   public class FormReference
-  {
-    [Required]
-    public string? Title { get; set; }
-    [Required]
-    public string? Type { get; set; }
-    [Required]
-    public string? Year { get; set; }
-    [Required]
-    public string? Key { get; set; }
-    [Required(ErrorMessage = "There should be at least 1 author")]
-    [MinLength(1, ErrorMessage = "There should be at least 1 author")]
-    //public List<(string firstName, string surname)> Authors { get; set; } = new List<(string, string)>();
-    public List<string> Authors { get; set; } = new List<string>();
+    {
+        [Required]
+        public string? Title { get; set; }
+        [Required]
+        public string? Type { get; set; }
+        [Required]
+        public string? Year { get; set; }
+        [Required]
+        public string? Key { get; set; }
+        [Required(ErrorMessage = "There should be at least 1 author")]
+        [MinLength(1, ErrorMessage = "There should be at least 1 author")]
+        //public List<(string firstName, string surname)> Authors { get; set; } = new List<(string, string)>();
+        public List<string> Authors { get; set; } = new List<string>();
 
-    public Dictionary<String, String> Fields = new Dictionary<string, string>();
+        public Dictionary<String, String> Fields = new Dictionary<string, string>();
 
-  }
-
-    
+    }
 }

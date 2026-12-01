@@ -1,31 +1,33 @@
 .formdiv {
-  max-width: 1000px;
-  width: fit-content;
-  padding: 10px;
-  border: 5px solid white;
-  outline: 2px solid blue;
-  outline-offset: -5px;
-  border-radius: 1rem;
-  color: black;
+    max-width: 1000px;
+    width: 100%;
+    padding: 20px;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    color: #212529;
 }
 
 fieldset {
-  padding: 10px;
-  border: 5px solid white;
-  outline: 2px solid blue;
-  outline-offset: -5px;
-  border-radius: 1rem;
-  color: black;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    color: #212529;
 }
 
 .title {
-  min-width: 100%;
+    min-width: 100%;
 }
 
-input {
-  margin: 5px;
+.form-control,
+.form-select {
+    margin-bottom: 12px;
 }
 
+label {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
 
 .input-validation-error {
     border-color: #dc3545 !important;
