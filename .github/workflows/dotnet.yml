@@ -50,7 +50,7 @@ jobs:
           dotnet run --launch-profile http --no-build > app.log 2>&1 &
           APP_PID=$!
           sleep 5
-          uv run --directory robot --no-install-project robot -d results smoke.robot
+          uv run --directory robot robot -d results smoke.robot
           EXIT_CODE=$?
           kill $APP_PID || true
           exit $EXIT_CODE
