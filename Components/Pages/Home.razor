@@ -134,7 +134,8 @@
                 <td>@viite.EntryType</td>
                 <td>@viite.ToFormattedString(@citationStyle)</td>
                 <td>
-                    <button class="btn btn-outline-primary btn-sm me-1" >Edit</button>
+                    <button class="btn btn-outline-primary btn-sm me-1" @onclick='() => AloitaMuokkaus(viite["id"]!)'>Edit
+                    </button>
                     <button class="btn btn-outline-danger btn-sm" @onclick='() => PoistaViite(viite["id"]!)''>Delete</button>
                 </td>
             </tr>
@@ -152,7 +153,12 @@
 
 
 
-<ReferenceForm Username="@username" UserId="@userID" />
+<ReferenceForm
+    Username="@username"
+    UserId="@userID"
+    ReferenceToEdit="@referenceToEdit"
+    OnSaved="HandleReferenceSaved" 
+    OnCancelEdit="HandleCancelEdit"/>
 </div>
 
 @code {
@@ -168,6 +174,8 @@
 
     private List<MockViite> viitteet = [];
     private List<BibEntry> viitteetOikeat = [];
+    private List<Reference> tietokannanViitteet = [];
+    private Reference? referenceToEdit;
 
     private string username = "";
     private string userID = "";
@@ -212,7 +220,7 @@
         username = user.FindFirst("name")!.Value;
         userID = user.FindFirst("sub")!.Value;
 
-        UpdateReferences();
+        await UpdateReferences();
 
         /* Old implementation
         viitteet = tietokannanViitteet.Select((v, index) =>
@@ -228,13 +236,30 @@
         */
     }
 
-    private async void UpdateReferences()
+    private async Task UpdateReferences()
     {
-        var tietokannanViitteet = await Db.GetReferences(userID);
+        tietokannanViitteet = await Db.GetReferences(userID);
         viitteetOikeat = tietokannanViitteet
                                 .Select((r) => BibManager.DatabaseReferenceToBibEntry(r))
                                 .OfType<BibEntry>()
                                 .ToList();
+    }
+
+    private void AloitaMuokkaus(string id)
+    {
+        referenceToEdit = tietokannanViitteet
+            .FirstOrDefault(r => r.id.ToString() == id);
+    }
+
+    private async Task HandleReferenceSaved()
+    {
+        referenceToEdit = null;
+        await UpdateReferences();
+    }
+
+    private void HandleCancelEdit()
+    {
+        referenceToEdit = null;
     }
 
     private IEnumerable<MockViite> SuodatetutViitteet =>
@@ -323,7 +348,7 @@
     private async Task PoistaViite(string id)
     {
         await Db.DeleteReference(id);
-        UpdateReferences();
+        await UpdateReferences();
     }
 
     private async Task ExportBibTeX()
@@ -355,7 +380,7 @@
             }
         );
 
-        UpdateReferences();
+        await UpdateReferences();
     }
 
     public record MockViite(int Id, string Avain, string Tyyppi, string Tekijat, string Otsikko, int Vuosi);

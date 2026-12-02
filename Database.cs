@@ -249,7 +249,11 @@ public class Database
                 ("$" + property.Name, value)
             );
         }
-
+        await ExecuteAsync(
+            c,
+            "DELETE FROM authors WHERE reference = $id",
+            ("$id", reference.id.ToString())
+        );
         foreach (var author in reference.authors ?? [])
         {
             await ExecuteAsync(
