@@ -13,3 +13,6 @@ https://docs.google.com/spreadsheets/d/1KE2dFqVVBGNNGbfewPiMjXgGZsPpuXjqI6NuIx-8
 3. Configure appropriate OIDC settings in `appsettings.json`
 4. Use command `dotnet run` in project root. Make sure the environment variable `CLIENT_SECRET` is set to the secret from your OIDC provider.
 5. Default Browser should open automatically or command line will link to the localhost port page
+
+## Definition of Done
+Asiakkaan kanssa määritellyt hyväksymiskriteerit suoritettu.
