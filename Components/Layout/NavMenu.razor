@@ -17,10 +17,18 @@
         </div>
 
         <div class="nav-item px-3">
-            <button class="btn btn-primary" @onclick="SidebarActions.RequestExport">
-                Export BibTeX
+            <button type="button" class="nav-link" @onclick="SidebarActions.RequestExport">
+                <span class="bi export-icon" aria-hidden="true">↓</span> Export BibTeX
             </button>
         </div>
     </nav>
 </div>
+
+.export-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    top: 0;
+}
 

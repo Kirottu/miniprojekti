@@ -103,3 +103,11 @@
         overflow-y: auto;
     }
 }
+
+.export-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    top: 0;
+}
