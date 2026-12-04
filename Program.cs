@@ -21,6 +21,7 @@ class Miniprojekti
 
         // Add the database as a singleton so it is accessible ASP.NET via dependency injection
         builder.Services.AddSingleton<Database>();
+        builder.Services.AddScoped<SidebarActions>();
 
         builder.Services.AddControllers();
 

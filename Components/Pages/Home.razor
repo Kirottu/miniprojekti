@@ -1,5 +1,6 @@
 ﻿@page "/"
 @rendermode InteractiveServer
+@implements IDisposable
 @using System.Linq
 @using System.Security.Claims
 @using BibSharp
@@ -9,6 +10,7 @@
 @using Microsoft.VisualBasic
 @inject Database Db
 @inject IJSRuntime JS
+@inject SidebarActions SidebarActions
 @inject AuthenticationStateProvider Auth
 @inject NavigationManager NavigationManager
 
@@ -221,6 +223,7 @@
         userID = user.FindFirst("sub")!.Value;
 
         await UpdateReferences();
+        SidebarActions.ExportRequested += ExportBibTeX;
 
         /* Old implementation
         viitteet = tietokannanViitteet.Select((v, index) =>
@@ -385,5 +388,8 @@
 
     public record MockViite(int Id, string Avain, string Tyyppi, string Tekijat, string Otsikko, int Vuosi);
 
-    
+    public void Dispose()
+    {
+    SidebarActions.ExportRequested -= ExportBibTeX;
+    }   
 }
