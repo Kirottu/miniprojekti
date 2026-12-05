@@ -1,12 +1,45 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text.Encodings.Web;
 using dotenv.net;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using miniprojekti.Components;
+
+#if DEBUG
+
+class TestLoginHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+{
+    public const String SchemeName = "TestLogin";
+
+    public TestLoginHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder
+    )
+        : base(options, logger, encoder) { }
+
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        var claims = new Claim[] { new Claim("sub", "test"), new Claim("name", "Test") };
+
+        var identity = new ClaimsIdentity(
+            claims,
+            SchemeName,
+            ClaimTypes.NameIdentifier,
+            ClaimTypes.Role
+        );
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
+        return Task.FromResult(AuthenticateResult.Success(ticket));
+    }
+}
+#endif
 
 class Miniprojekti
 {
@@ -25,36 +58,59 @@ class Miniprojekti
 
         builder.Services.AddControllers();
 
-        builder
-            .Services.AddAuthentication(options =>
-            {
-                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
-            })
-            .AddCookie()
-            .AddOpenIdConnect(options =>
-            {
-                var oidcConfig = builder.Configuration.GetSection("OpenIDConnectSettings");
+#if DEBUG
 
-                options.Authority = oidcConfig["Authority"];
-                options.ClientId = oidcConfig["ClientId"];
+        if (args.Contains("--test-auth"))
+        {
+            builder
+                .Services.AddAuthentication(options =>
+                {
+                    options.DefaultScheme = TestLoginHandler.SchemeName;
+                    options.DefaultAuthenticateScheme = TestLoginHandler.SchemeName;
+                    options.DefaultChallengeScheme = TestLoginHandler.SchemeName;
+                })
+                .AddScheme<AuthenticationSchemeOptions, TestLoginHandler>(
+                    TestLoginHandler.SchemeName,
+                    null
+                );
+        }
+        else
+        {
+#endif
 
-                options.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable; //Robotframework does not support Pushed Authorization Requests (PAR) yet, so we disable it for now
+            builder
+                .Services.AddAuthentication(options =>
+                {
+                    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+                })
+                .AddCookie()
+                .AddOpenIdConnect(options =>
+                {
+                    var oidcConfig = builder.Configuration.GetSection("OpenIDConnectSettings");
 
-                options.ClientSecret = envVars.ContainsKey("CLIENT_SECRET")
-                    ? envVars["CLIENT_SECRET"]
-                    : oidcConfig["ClientSecret"];
+                    options.Authority = oidcConfig["Authority"];
+                    options.ClientId = oidcConfig["ClientId"];
 
-                options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.ResponseType = OpenIdConnectResponseType.Code;
+                    options.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable; //Robotframework does not support Pushed Authorization Requests (PAR) yet, so we disable it for now
 
-                options.SaveTokens = true;
-                options.GetClaimsFromUserInfoEndpoint = true;
+                    options.ClientSecret = envVars.ContainsKey("CLIENT_SECRET")
+                        ? envVars["CLIENT_SECRET"]
+                        : oidcConfig["ClientSecret"];
 
-                options.MapInboundClaims = false;
-                options.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
-                options.TokenValidationParameters.RoleClaimType = "roles";
-            });
+                    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.ResponseType = OpenIdConnectResponseType.Code;
+
+                    options.SaveTokens = true;
+                    options.GetClaimsFromUserInfoEndpoint = true;
+
+                    options.MapInboundClaims = false;
+                    options.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
+                    options.TokenValidationParameters.RoleClaimType = "roles";
+                });
+#if DEBUG
+        }
+#endif
 
         var requireAuthPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
 
