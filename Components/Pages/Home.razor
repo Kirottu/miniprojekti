@@ -153,23 +153,37 @@
                                 <h6>Reference details</h6>
                                 <div><strong>Key:</strong> @viite.Key</div>
                                 <div><strong>Type:</strong> @viite.EntryType</div>
-                                <div><strong>Author:</strong> @viite["author"]</div>
-                                <div><strong>Title:</strong> @viite["title"]</div>
-                                <div><strong>Year:</strong> @viite["year"]</div>
+
+                                @foreach (var field in new[] {
+                                    "author", "title", "year", "journal", "booktitle",
+                                    "volume", "number", "month", "publisher", "address",
+                                    "edition", "series", "institution", "school",
+                                    "organization", "url", "doi", "isbn", "issn",
+                                    "note", "annote", "chapter", "type", "howpublished"
+                                })
+                                {
+                                    if (!string.IsNullOrWhiteSpace(viite[field]))
+                                    {
+                                        <div>
+                                            <strong>@(char.ToUpper(field[0]) + field.Substring(1)):</strong>
+                                            @viite[field]
+                                        </div>
+                                    }
+                                }
                             </td>
                         </tr>
                     }
-                }
+                }   
                 </tbody>
-    </table>
+            </table>
 
-<ReferenceForm
-    Username="@username"
-    UserId="@userID"
-    ReferenceToEdit="@referenceToEdit"
-    OnSaved="HandleReferenceSaved" 
-    OnCancelEdit="HandleCancelEdit"/>
-</div>
+        <ReferenceForm
+            Username="@username"
+            UserId="@userID"
+            ReferenceToEdit="@referenceToEdit"
+            OnSaved="HandleReferenceSaved" 
+            OnCancelEdit="HandleCancelEdit"/>
+        </div>
 
 @code {
     private string hakusana = "";
