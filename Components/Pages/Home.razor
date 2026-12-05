@@ -138,7 +138,7 @@
                 <td>
                     <button class="btn btn-outline-secondary btn-sm me-1"
                             @onclick='() => ToggleDetails(viite["id"]!)'>
-                        Details
+                        @(expandedReferenceId == viite["id"] ? "Hide details" : "Details")
                     </button>
                     <button class="btn btn-outline-primary btn-sm me-1" @onclick='() => AloitaMuokkaus(viite["id"]!)'>Edit
                     </button>
