@@ -125,7 +125,7 @@
             <th>Key</th>
             <th>Type</th>
             <th>Info</th>
-            <th style="width: 180px;">Actions</th>
+            <th style="width: 260px;">Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -136,14 +136,32 @@
                 <td>@viite.EntryType</td>
                 <td>@viite.ToFormattedString(@citationStyle)</td>
                 <td>
+                    <button class="btn btn-outline-secondary btn-sm me-1"
+                            @onclick='() => ToggleDetails(viite["id"]!)'>
+                        Details
+                    </button>
                     <button class="btn btn-outline-primary btn-sm me-1" @onclick='() => AloitaMuokkaus(viite["id"]!)'>Edit
                     </button>
                     <button class="btn btn-outline-danger btn-sm" @onclick='() => PoistaViite(viite["id"]!)''>Delete</button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                        </td>
+                    </tr>
+
+                    @if (expandedReferenceId == viite["id"])
+                    {
+                        <tr>
+                            <td colspan="4" class="bg-light p-3">
+                                <h6>Reference details</h6>
+                                <div><strong>Key:</strong> @viite.Key</div>
+                                <div><strong>Type:</strong> @viite.EntryType</div>
+                                <div><strong>Author:</strong> @viite["author"]</div>
+                                <div><strong>Title:</strong> @viite["title"]</div>
+                                <div><strong>Year:</strong> @viite["year"]</div>
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+    </table>
 
 <ReferenceForm
     Username="@username"
@@ -155,6 +173,13 @@
 
 @code {
     private string hakusana = "";
+    
+    private string? expandedReferenceId = null;
+
+    private void ToggleDetails(string id)
+    {
+        expandedReferenceId = expandedReferenceId == id ? null : id;
+    }
 
     // Muokkaustilan kentät
     private int? muokattavaId = null;
