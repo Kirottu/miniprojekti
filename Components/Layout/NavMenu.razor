@@ -1,4 +1,12 @@
-﻿@inject SidebarActions SidebarActions
+﻿@using System.Data.Common
+@using BibSharp
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@using System.Text;
+@inject SidebarActions SidebarActions
+@inject Database Db
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider Auth
+@inject ReferenceEvents ReferenceEvents
+
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
@@ -16,12 +24,118 @@
             </NavLink>
         </div>
 
+        
+        <div class="nav-item px-3">
+            <form method="post" @onsubmit="HandleSubmit" @formname="starship-plain-form">
+                <fieldset>
+                    <div class="doi-input-div">
+                        <label for="doi-input" class="input-label">Import with doi:</label>
+                    </div>
+                    <input type="text" placeholder="Doi link" class="doi-input" @bind-value="_doiLink"/>
+                    <button type="submit" class="doi-submit">Import</button>
+                </fieldset>
+            </form>
+        </div>
+
         <div class="nav-item px-3">
             <button type="button" class="nav-link" @onclick="SidebarActions.RequestExport">
                 <span class="bi export-icon" aria-hidden="true">↓</span> Export BibTeX
             </button>
         </div>
+        
     </nav>
 </div>
 
 
+@code {
+
+    public event Func<Task>? OnDoiImport;
+
+    public async Task NotifyChangedAsync()
+    {
+        if (OnDoiImport is not null)
+        {
+            await OnDoiImport.Invoke();
+        }
+    }
+
+    private string _doiLink = String.Empty;
+
+    private async Task HandleSubmit()
+    {
+        BibEntry? entry = await SidebarActions.RequestDOIImport(_doiLink.Trim());
+        if (entry == null)
+        {
+            return;
+        }
+
+        var state = await Auth.GetAuthenticationStateAsync();
+        var user = state.User;
+        string? username = user.FindFirst("name")!.Value;
+        string? userID = user.FindFirst("sub")!.Value;
+
+        if (String.IsNullOrWhiteSpace(userID) || String.IsNullOrWhiteSpace(username))
+        {
+            Console.WriteLine("username or id was null or whitespace");
+            return;
+        }
+        Console.WriteLine("Starting import.." + userID);
+        List<string> formattedAuthors = new();
+        foreach (var author in entry.Authors)
+        {
+
+            string[] authorSplit = author.ToDisplayString().Split(',');
+            StringBuilder sb = new StringBuilder();
+            for (int i = authorSplit.Length-1; i > 0; i--)
+            {
+                sb.Append(authorSplit[i] + " ");
+            }
+            sb.Append(authorSplit[0]);
+            formattedAuthors.Add(sb.ToString());
+        }
+
+        Reference newReference = new Reference(
+            Guid.NewGuid(),
+            userID,
+            entry.EntryType,
+            entry.Key
+        )
+        {
+            authors = formattedAuthors,
+            title = entry.Title ?? string.Empty,
+            year = entry.Year.ToString(),
+            address = entry.Address ?? string.Empty,
+            annote = entry.Annote ?? string.Empty,
+            booktitle = entry.BookTitle ?? string.Empty,
+            chapter = entry.Chapter ?? string.Empty,
+            //crossref = GetValueFromField(""),
+            edition = entry.Edition ?? string.Empty,
+            //editor = GetValueFromField(""),
+            howpublished = entry.HowPublished ?? string.Empty,
+            institution = entry.Institution ?? string.Empty,
+            journal = entry.Journal ?? string.Empty,
+            month = entry.Month ?? string.Empty,
+            note = entry.Note ?? string.Empty,
+            number = entry.Number ?? string.Empty,
+            organization = entry.Organization ?? string.Empty,
+            pages = entry.Pages?.ToString() ?? string.Empty,
+            publisher = entry.Publisher ?? string.Empty,
+            school = entry.School ?? string.Empty,
+            series = entry.Series ?? string.Empty,
+            volume = entry.Volume?.ToString() ?? string.Empty,
+            // Other widely used fields
+            doi  = entry.Doi ?? string.Empty,
+            url  = entry.Url ?? string.Empty,
+            isbn  = entry.Isbn ?? string.Empty,
+            issn  = entry.Issn ?? string.Empty,
+            //eprint = GetValueFromField(""),
+            //urldate = GetValueFromField(""),
+        };
+        await Db.SaveReference(newReference);
+        await ReferenceEvents.NotifyChangedAsync();
+
+        _doiLink = String.Empty;
+    }
+
+    public object? Model { get; private set; }
+}

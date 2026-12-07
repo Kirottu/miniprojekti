@@ -1,3 +1,7 @@
+using System.Text;
+using BibSharp;
+using BibSharp.Utilities;
+
 public class SidebarActions
 {
     public event Func<Task>? ExportRequested;
@@ -8,5 +12,16 @@ public class SidebarActions
         {
             await ExportRequested.Invoke();
         }
+    }
+
+    public async Task<BibEntry?> RequestDOIImport(string doiLink)
+    {
+        if (String.IsNullOrWhiteSpace(doiLink))
+        {
+            return null;
+        }
+        BibEntry? entry = await BibEntry.FromDoiAsync(doiLink);
+
+        return entry;
     }
 }

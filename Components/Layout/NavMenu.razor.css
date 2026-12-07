@@ -111,3 +111,30 @@
     line-height: 1;
     top: 0;
 }
+
+.doi-input-div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    top: 0;
+}
+
+.input-label {
+    color: white;
+    font-size: large;
+    padding-bottom: 0.5rem;
+    left: 100px;
+}
+
+.doi-input {
+    width: 60%;
+}
+
+.doi-submit {
+    width: fit-content;
+    font-size: small;
+    background-color: #d7d7d7;
+    border: none;
+    border-radius: 0.5rem;
+}

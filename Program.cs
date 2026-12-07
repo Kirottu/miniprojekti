@@ -56,10 +56,11 @@ class Miniprojekti
         builder.Services.AddSingleton<Database>();
         builder.Services.AddScoped<SidebarActions>();
 
+        builder.Services.AddScoped<ReferenceEvents>();
+
         builder.Services.AddControllers();
 
 #if DEBUG
-
         if (args.Contains("--test-auth"))
         {
             builder

@@ -13,6 +13,7 @@
 @inject SidebarActions SidebarActions
 @inject AuthenticationStateProvider Auth
 @inject NavigationManager NavigationManager
+@inject ReferenceEvents ReferenceEvents
 
 <div class="references-container">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -251,6 +252,8 @@
         username = user.FindFirst("name")!.Value;
         userID = user.FindFirst("sub")!.Value;
 
+
+        ReferenceEvents.OnReferencesChanged += UpdateReferences;
         await UpdateReferences();
         SidebarActions.ExportRequested += ExportBibTeX;
 
@@ -275,6 +278,7 @@
                                 .Select((r) => BibManager.DatabaseReferenceToBibEntry(r))
                                 .OfType<BibEntry>()
                                 .ToList();
+        await InvokeAsync(StateHasChanged);
     }
 
     private void AloitaMuokkaus(string id)
@@ -419,6 +423,7 @@
 
     public void Dispose()
     {
-    SidebarActions.ExportRequested -= ExportBibTeX;
+        SidebarActions.ExportRequested -= ExportBibTeX;
+        ReferenceEvents.OnReferencesChanged -= UpdateReferences;
     }   
 }
