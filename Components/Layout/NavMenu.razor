@@ -79,7 +79,11 @@
             Console.WriteLine("username or id was null or whitespace");
             return;
         }
-        Console.WriteLine("Starting import.." + userID);
+        if (!(await Db.CheckUserExists(userID)))
+        {
+            await Db.SaveUser(new User(userID, username));
+        }
+        
         List<string> formattedAuthors = new();
         foreach (var author in entry.Authors)
         {
@@ -101,6 +105,7 @@
             entry.Key
         )
         {
+            tags = new List<string>(),
             authors = formattedAuthors,
             title = entry.Title ?? string.Empty,
             year = entry.Year.ToString(),
