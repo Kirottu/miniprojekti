@@ -65,4 +65,4 @@ CREATE TABLE tags(
     tag TEXT NOT NULL,
     FOREIGN KEY(reference) REFERENCES citations(id) ON DELETE CASCADE,
     PRIMARY KEY(reference, tag)
-)
+);
