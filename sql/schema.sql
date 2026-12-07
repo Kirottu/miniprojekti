@@ -58,3 +58,11 @@ CREATE TABLE authors(
     FOREIGN KEY(reference) REFERENCES citations(id) ON DELETE CASCADE,
     PRIMARY KEY(reference, author)
 );
+
+DROP TABLE IF EXISTS tags;
+CREATE TABLE tags(
+    reference TEXT NOT NULL,
+    tag TEXT NOT NULL,
+    FOREIGN KEY(reference) REFERENCES citations(id) ON DELETE CASCADE,
+    PRIMARY KEY(reference, tag)
+)

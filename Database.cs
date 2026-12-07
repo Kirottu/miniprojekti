@@ -1,7 +1,6 @@
 using System.Reflection;
 using Microsoft.Data.Sqlite;
 
-// FIXME: Authentication?
 public record User(String id, String name);
 
 /// An attribute used to mark the optional BibTeX fields for some good ol' C# reflection
@@ -18,6 +17,9 @@ public record Reference(
     String citekey
 )
 {
+    /// User defined tags
+    public List<String>? tags { get; set; }
+
     // BibTeX fields
     public List<String>? authors { get; set; }
 
@@ -153,7 +155,7 @@ public class Database
 
         string? result = await ScalarAsync(
             c,
-            "SELECT 1 FROM users WHERE id = $id COLLATE NOCASE LIMIT 1",
+            "SELECT 1 FROM users WHERE id = $id LIMIT 1",
             ("$id", id)
         );
 
@@ -204,12 +206,24 @@ public class Database
             );
 
             using var authorReader = await authorCmd.ExecuteReaderAsync();
-
             reference.authors = [];
 
             while (await authorReader.ReadAsync())
             {
                 reference.authors.Add(authorReader.GetString(0));
+            }
+
+            using var tagCmd = Cmd(
+                c,
+                "SELECT tag FROM tags WHERE reference = $id",
+                ("$id", reference.id.ToString())
+            );
+            using var tagReader = await tagCmd.ExecuteReaderAsync();
+            reference.tags = [];
+
+            while (await tagReader.ReadAsync())
+            {
+                reference.tags.Add(tagReader.GetString(0));
             }
 
             references.Add(reference);
@@ -249,11 +263,6 @@ public class Database
                 ("$" + property.Name, value)
             );
         }
-        await ExecuteAsync(
-            c,
-            "DELETE FROM authors WHERE reference = $id",
-            ("$id", reference.id.ToString())
-        );
         foreach (var author in reference.authors ?? [])
         {
             await ExecuteAsync(
@@ -261,6 +270,15 @@ public class Database
                 "INSERT INTO authors (reference, author) VALUES ($id, $author)",
                 ("$id", reference.id.ToString()),
                 ("$author", author)
+            );
+        }
+        foreach (var tag in reference.tags ?? [])
+        {
+            await ExecuteAsync(
+                c,
+                "INSERT INTO tags (reference, tag) VALUES ($id, $tag)",
+                ("$id", reference.id.ToString()),
+                ("$tag", tag)
             );
         }
 

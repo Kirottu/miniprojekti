@@ -109,10 +109,11 @@ public class SaveUserTests : DatabaseTestBase
 public class SaveReferenceTests : DatabaseTestBase
 {
     [Fact]
-    public async Task SaveReference_StoresCoreFieldsAndAuthors()
+    public async Task SaveReference_StoresCoreFieldsAndAuthorsAndTags()
     {
         var reference = new Reference(Guid.CreateVersion7(), "user-1", "article", "cite-1");
         reference.authors = ["Smith, John", "Doe, Jane"];
+        reference.tags = ["tag-a", "tag-b"];
         await database.SaveUser(new User("user-1", "Alice"));
         await database.SaveReference(reference);
 
@@ -143,6 +144,10 @@ public class SaveReferenceTests : DatabaseTestBase
         Assert.Equal(2, await Count("SELECT COUNT(*) FROM authors"));
         Assert.Equal(1, await Count("SELECT COUNT(*) FROM authors WHERE author = 'Smith, John'"));
         Assert.Equal(1, await Count("SELECT COUNT(*) FROM authors WHERE author = 'Doe, Jane'"));
+
+        Assert.Equal(2, await Count("SELECT COUNT(*) FROM tags"));
+        Assert.Equal(1, await Count("SELECT COUNT(*) FROM tags WHERE tag = 'tag-a'"));
+        Assert.Equal(1, await Count("SELECT COUNT(*) FROM tags WHERE tag = 'tag-b'"));
     }
 
     private static Reference FullReference()
@@ -222,6 +227,7 @@ public class SaveReferenceTests : DatabaseTestBase
             );
         }
         Assert.Equal(0, await Count("SELECT COUNT(*) FROM authors"));
+        Assert.Equal(0, await Count("SELECT COUNT(*) FROM tags"));
     }
 
     [Fact]
@@ -234,6 +240,7 @@ public class SaveReferenceTests : DatabaseTestBase
         // The whole transaction must have been rolled back
         Assert.Equal(0, await Count("SELECT COUNT(*) FROM citations"));
         Assert.Equal(0, await Count("SELECT COUNT(*) FROM authors"));
+        Assert.Equal(0, await Count("SELECT COUNT(*) FROM tags"));
     }
 
     [Fact]
@@ -242,12 +249,14 @@ public class SaveReferenceTests : DatabaseTestBase
         var id = Guid.CreateVersion7();
         var first = new Reference(id, "user-1", "article", "cite-1");
         first.authors = ["Smith, John"];
+        first.tags = ["tag-old"];
         first.title = "Old title";
         await database.SaveUser(new User("user-1", "Alice"));
         await database.SaveReference(first);
 
         var second = new Reference(id, "user-1", "article", "new-citekey");
         second.authors = ["Doe, Jane"];
+        second.tags = ["tag-new"];
         second.title = "New title";
         await database.SaveReference(second);
 
@@ -265,6 +274,12 @@ public class SaveReferenceTests : DatabaseTestBase
         Assert.Equal(
             "Doe, Jane",
             await Select("SELECT author FROM authors WHERE reference = $id", ("$id", id.ToString()))
+        );
+
+        Assert.Equal(1, await Count("SELECT COUNT(*) FROM tags"));
+        Assert.Equal(
+            "tag-new",
+            await Select("SELECT tag FROM tags WHERE reference = $id", ("$id", id.ToString()))
         );
     }
 }
@@ -317,6 +332,57 @@ public class GetReferencesTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task GetReferences_FillsStoredAuthorsAndTags()
+    {
+        var reference = MakeReference("user-1", "cite-a", "Title A");
+        reference.authors = ["Smith, John", "Doe, Jane"];
+        reference.tags = ["tag-a", "tag-b"];
+        await database.SaveUser(new User("user-1", "Alice"));
+        await database.SaveReference(reference);
+
+        var fetched = Assert.Single(await database.GetReferences("user-1"));
+
+        Assert.NotNull(fetched.authors);
+        Assert.Equal(2, fetched.authors.Count);
+        Assert.Contains("Smith, John", fetched.authors);
+        Assert.Contains("Doe, Jane", fetched.authors);
+
+        Assert.NotNull(fetched.tags);
+        Assert.Equal(2, fetched.tags.Count);
+        Assert.Contains("tag-a", fetched.tags);
+        Assert.Contains("tag-b", fetched.tags);
+    }
+
+    [Fact]
+    public async Task GetReferences_AuthorsAndTagsDoNotCrossContaminate()
+    {
+        var refA = MakeReference("user-1", "cite-a", "Title A");
+        refA.authors = ["Smith, John"];
+        refA.tags = ["tag-a"];
+
+        var refB = MakeReference("user-1", "cite-b", "Title B");
+        refB.authors = ["Doe, Jane"];
+        refB.tags = ["tag-b"];
+
+        await database.SaveUser(new User("user-1", "Alice"));
+        await database.SaveReference(refA);
+        await database.SaveReference(refB);
+
+        var references = await database.GetReferences("user-1");
+        Assert.Equal(2, references.Count);
+        Assert.Contains(references, r => r.citekey == "cite-a");
+        Assert.Contains(references, r => r.citekey == "cite-b");
+
+        var a = references.First(r => r.citekey == "cite-a");
+        var b = references.First(r => r.citekey == "cite-b");
+
+        Assert.Equal(["Smith, John"], a.authors);
+        Assert.Equal(["tag-a"], a.tags);
+        Assert.Equal(["Doe, Jane"], b.authors);
+        Assert.Equal(["tag-b"], b.tags);
+    }
+
+    [Fact]
     public async Task GetReferences_UnknownUser_ReturnsEmptyList()
     {
         Assert.Empty(await database.GetReferences("ghost"));
@@ -326,10 +392,38 @@ public class GetReferencesTests : DatabaseTestBase
 public class GetUserTests : DatabaseTestBase
 {
     [Fact]
+    public async Task GetUser_ExistingUser_ReturnsStoredName()
+    {
+        await database.SaveUser(new User("user-1", "Alice"));
+
+        var user = await database.GetUser("user-1");
+
+        Assert.Equal("user-1", user.id);
+        Assert.Equal("Alice", user.name);
+    }
+
+    [Fact]
     public async Task GetUser_UnknownUser_HasNullName()
     {
         var user = await database.GetUser("ghost");
         Assert.Null(user.name);
+    }
+}
+
+public class CheckUserExistsTests : DatabaseTestBase
+{
+    [Fact]
+    public async Task CheckUserExists_ExistingUser_ReturnsTrue()
+    {
+        await database.SaveUser(new User("user-1", "Alice"));
+
+        Assert.True(await database.CheckUserExists("user-1"));
+    }
+
+    [Fact]
+    public async Task CheckUserExists_UnknownUser_ReturnsFalse()
+    {
+        Assert.False(await database.CheckUserExists("ghost"));
     }
 }
 
@@ -343,6 +437,7 @@ public class DeleteUserTests : DatabaseTestBase
 
         var reference = new Reference(Guid.CreateVersion7(), "user-1", "article", "cite-a");
         reference.authors = ["Smith, John"];
+        reference.tags = ["tag-a"];
         reference.title = "Title A";
         await database.SaveReference(reference);
 
@@ -358,6 +453,13 @@ public class DeleteUserTests : DatabaseTestBase
                 ("$id", reference.id.ToString())
             )
         );
+        Assert.Equal(
+            0,
+            await Count(
+                "SELECT COUNT(*) FROM tags WHERE reference = $id",
+                ("$id", reference.id.ToString())
+            )
+        );
     }
 
     [Fact]
@@ -369,16 +471,19 @@ public class DeleteUserTests : DatabaseTestBase
         // user-1 owns two references with authors; user-2 keeps one
         var refA = new Reference(Guid.CreateVersion7(), "user-1", "article", "cite-a");
         refA.authors = ["Smith, John"];
+        refA.tags = ["tag-a"];
         refA.title = "Title A";
         await database.SaveReference(refA);
 
         var refB = new Reference(Guid.CreateVersion7(), "user-1", "book", "cite-b");
         refB.authors = ["Doe, Jane"];
+        refB.tags = ["tag-b"];
         refB.title = "Title B";
         await database.SaveReference(refB);
 
         var refC = new Reference(Guid.CreateVersion7(), "user-2", "article", "cite-c");
         refC.authors = ["Roe, Robert"];
+        refC.tags = ["tag-c"];
         await database.SaveReference(refC);
 
         await database.DeleteUser("user-1");
@@ -394,12 +499,30 @@ public class DeleteUserTests : DatabaseTestBase
                 ("$id", refC.id.ToString())
             )
         );
+        Assert.Equal(1, await Count("SELECT COUNT(*) FROM tags"));
+        Assert.Equal(
+            1,
+            await Count(
+                "SELECT COUNT(*) FROM tags WHERE reference = $id",
+                ("$id", refC.id.ToString())
+            )
+        );
+        Assert.Equal(
+            "tag-c",
+            await Select("SELECT tag FROM tags WHERE reference = $id", ("$id", refC.id.ToString()))
+        );
 
-        // No orphan rows: every author row must still point at a live citation
+        // No orphan rows: every author and tag row must still point at a live citation
         Assert.Equal(
             0,
             await Count(
                 "SELECT COUNT(*) FROM authors WHERE reference NOT IN (SELECT id FROM citations)"
+            )
+        );
+        Assert.Equal(
+            0,
+            await Count(
+                "SELECT COUNT(*) FROM tags WHERE reference NOT IN (SELECT id FROM citations)"
             )
         );
         Assert.Equal(
@@ -422,11 +545,12 @@ public class DeleteUserTests : DatabaseTestBase
 public class DeleteReferenceTests : DatabaseTestBase
 {
     [Fact]
-    public async Task DeleteReference_RemovesReferenceAndItsAuthors()
+    public async Task DeleteReference_RemovesReferenceAndItsAuthorsAndTags()
     {
         await database.SaveUser(new User("user-1", "Alice"));
         var reference = new Reference(Guid.CreateVersion7(), "user-1", "article", "cite-1");
         reference.authors = ["Smith, John", "Doe, Jane"];
+        reference.tags = ["tag-a", "tag-b"];
         reference.title = "A title";
         await database.SaveReference(reference);
 
@@ -447,6 +571,13 @@ public class DeleteReferenceTests : DatabaseTestBase
                 ("$id", reference.id.ToString())
             )
         );
+        Assert.Equal(
+            0,
+            await Count(
+                "SELECT COUNT(*) FROM tags WHERE reference = $id",
+                ("$id", reference.id.ToString())
+            )
+        );
     }
 
     [Fact]
@@ -456,15 +587,17 @@ public class DeleteReferenceTests : DatabaseTestBase
 
         var refA = new Reference(Guid.CreateVersion7(), "user-1", "article", "cite-a");
         refA.authors = ["Smith, John"];
+        refA.tags = ["tag-a"];
         await database.SaveReference(refA);
 
         var refB = new Reference(Guid.CreateVersion7(), "user-1", "book", "cite-b");
         refB.authors = ["Doe, Jane"];
+        refB.tags = ["tag-b"];
         await database.SaveReference(refB);
 
         await database.DeleteReference(refA.id.ToString());
 
-        // The remaining reference and its author must survive
+        // The remaining reference and its author and tag must survive
         Assert.Equal(1, await Count("SELECT COUNT(*) FROM citations"));
         Assert.Equal(1, await Count("SELECT COUNT(*) FROM authors"));
         Assert.Equal(
@@ -474,15 +607,26 @@ public class DeleteReferenceTests : DatabaseTestBase
                 ("$id", refB.id.ToString())
             )
         );
+        Assert.Equal(1, await Count("SELECT COUNT(*) FROM tags"));
+        Assert.Equal(
+            "tag-b",
+            await Select("SELECT tag FROM tags WHERE reference = $id", ("$id", refB.id.ToString()))
+        );
 
         // The owner must not be deleted along with the reference
         Assert.Equal("Alice", await Select("SELECT name FROM users WHERE id = 'user-1'"));
 
-        // No orphan rows: every author row must still point at a live citation
+        // No orphan rows: every author and tag row must still point at a live citation
         Assert.Equal(
             0,
             await Count(
                 "SELECT COUNT(*) FROM authors WHERE reference NOT IN (SELECT id FROM citations)"
+            )
+        );
+        Assert.Equal(
+            0,
+            await Count(
+                "SELECT COUNT(*) FROM tags WHERE reference NOT IN (SELECT id FROM citations)"
             )
         );
     }
@@ -493,11 +637,13 @@ public class DeleteReferenceTests : DatabaseTestBase
         await database.SaveUser(new User("user-1", "Alice"));
         var reference = new Reference(Guid.CreateVersion7(), "user-1", "article", "cite-1");
         reference.authors = ["Smith, John"];
+        reference.tags = ["tag-a"];
         await database.SaveReference(reference);
 
         await database.DeleteReference(Guid.NewGuid().ToString());
 
         Assert.Equal(1, await Count("SELECT COUNT(*) FROM citations"));
         Assert.Equal(1, await Count("SELECT COUNT(*) FROM authors"));
+        Assert.Equal(1, await Count("SELECT COUNT(*) FROM tags"));
     }
 }
