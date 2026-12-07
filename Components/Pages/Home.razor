@@ -134,7 +134,7 @@
             <tr>
                 <td><code>@viite.Key</code></td>
                 <td>@viite.EntryType</td>
-                <td>@viite.ToFormattedString(@citationStyle)</td>
+                <td>@((MarkupString)viite.ToFormattedString(@citationStyle))</td>
                 <td>
                     <button class="btn btn-outline-secondary btn-sm me-1"
                             @onclick='() => ToggleDetails(viite["id"]!)'>
