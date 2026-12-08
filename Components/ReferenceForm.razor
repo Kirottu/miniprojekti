@@ -122,52 +122,52 @@
 
   protected override void OnParametersSet()
   {
-      Model ??= new();
+    Model ??= new();
 
-      if (ReferenceToEdit == null)
+    if (ReferenceToEdit == null)
+    {
+      if (_loadedReferenceId != null)
       {
-          if (_loadedReferenceId != null)
-          {
-              _loadedReferenceId = null;
-              ResetForm();
-          }
-
-          return;
+        _loadedReferenceId = null;
+        ResetForm();
       }
 
+      return;
+    }
 
-      // Älä täytä lomaketta uudelleen, jos sama viite on jo ladattu.
-      if (_loadedReferenceId == ReferenceToEdit.id)
-          return;
 
-      _loadedReferenceId = ReferenceToEdit.id;
+    // Älä täytä lomaketta uudelleen, jos sama viite on jo ladattu.
+    if (_loadedReferenceId == ReferenceToEdit.id)
+      return;
 
-      // Täytetään viitteen perustiedot.
-      _title = ReferenceToEdit.title ?? "";
-      _type = ReferenceToEdit.entrytype;
-      _key = ReferenceToEdit.citekey;
-      _year = int.TryParse(ReferenceToEdit.year, out int year) ? year : 2026;
+    _loadedReferenceId = ReferenceToEdit.id;
 
-      // Kopioidaan tekijät lomakkeelle.
-      Model.Title = _title;
-      Model.Type = _type;
-      Model.Key = _key;
-      Model.Year = _year.ToString();
-      Model.Authors = ReferenceToEdit.authors?.ToList() ?? [];
+    // Täytetään viitteen perustiedot.
+    _title = ReferenceToEdit.title ?? "";
+    _type = ReferenceToEdit.entrytype;
+    _key = ReferenceToEdit.citekey;
+    _year = int.TryParse(ReferenceToEdit.year, out int year) ? year : 2026;
 
-      // Kopioidaan vapaaehtoiset BibTeX-kentät.
-      Model.Fields = new Dictionary<string, string>();
+    // Kopioidaan tekijät lomakkeelle.
+    Model.Title = _title;
+    Model.Type = _type;
+    Model.Key = _key;
+    Model.Year = _year.ToString();
+    Model.Authors = ReferenceToEdit.authors?.ToList() ?? [];
 
-      foreach (string field in fields)
+    // Kopioidaan vapaaehtoiset BibTeX-kentät.
+    Model.Fields = new Dictionary<string, string>();
+
+    foreach (string field in fields)
+    {
+      var property = typeof(Reference).GetProperty(field);
+      var value = property?.GetValue(ReferenceToEdit)?.ToString();
+
+      if (!string.IsNullOrEmpty(value))
       {
-          var property = typeof(Reference).GetProperty(field);
-          var value = property?.GetValue(ReferenceToEdit)?.ToString();
-
-          if (!string.IsNullOrEmpty(value))
-          {
-              Model.Fields[field] = value;
-          }
+        Model.Fields[field] = value;
       }
+    }
   }
 
 
@@ -311,31 +311,31 @@
 
     if (!wasEditing)
     {
-        ResetForm();
+      ResetForm();
     }
-    }
+  }
 
   private void ResetForm()
   {
-      Model = new FormReference();
+    Model = new FormReference();
 
-      _title = string.Empty;
-      _type = "";
-      _year = 2026;
-      _key = string.Empty;
-      _authorName = string.Empty;
-      _fieldName = string.Empty;
-      _fieldValue = string.Empty;
+    _title = string.Empty;
+    _type = "";
+    _year = 2026;
+    _key = string.Empty;
+    _authorName = string.Empty;
+    _fieldName = string.Empty;
+    _fieldValue = string.Empty;
 
-      authorErrorMsg = "";
-      fieldErrorMsg = "";
-      titleErrorMsg = "";
-      keyErrorMsg = "";
+    authorErrorMsg = "";
+    fieldErrorMsg = "";
+    titleErrorMsg = "";
+    keyErrorMsg = "";
   }
 
   private async Task CancelEdit()
   {
-      await OnCancelEdit.InvokeAsync();
+    await OnCancelEdit.InvokeAsync();
   }
 
   private void SaveAuthorToForm()
@@ -365,6 +365,12 @@
 
     fieldErrorMsg = "";
     if (!fields.Contains(fname)) fieldErrorMsg = "Field should be chosen from one of preset values";
+
+    int volume = -1;
+    if (fname.Equals("volume") && !int.TryParse(fvalue, out volume))
+    {
+      fieldErrorMsg = "Volume field should only be a number";
+    }
 
     if (!fieldErrorMsg.Equals("")) return;
 
