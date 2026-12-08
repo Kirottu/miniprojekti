@@ -26,7 +26,7 @@
 
         
         <div class="nav-item px-3">
-            <form method="post" @onsubmit="HandleSubmit" @formname="starship-plain-form">
+            <form method="post" @onsubmit="HandleSubmit" @formname="doi-form">
                 <fieldset>
                     <div class="doi-input-div">
                         <label for="doi-input" class="input-label">Import with doi:</label>
@@ -108,7 +108,7 @@
             tags = new List<string>(),
             authors = formattedAuthors,
             title = entry.Title ?? string.Empty,
-            year = entry.Year.ToString(),
+            year = entry.Year?.ToString() ?? "-1",
             address = entry.Address ?? string.Empty,
             annote = entry.Annote ?? string.Empty,
             booktitle = entry.BookTitle ?? string.Empty,
@@ -127,7 +127,7 @@
             publisher = entry.Publisher ?? string.Empty,
             school = entry.School ?? string.Empty,
             series = entry.Series ?? string.Empty,
-            volume = entry.Volume?.ToString() ?? string.Empty,
+            volume = entry.Volume?.ToString() ?? "-1",
             // Other widely used fields
             doi  = entry.Doi ?? string.Empty,
             url  = entry.Url ?? string.Empty,
