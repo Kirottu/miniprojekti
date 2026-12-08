@@ -309,7 +309,7 @@
                                     {
                                         return BibManager.DatabaseReferenceToBibEntry(r);
                                     }
-                                    catch (FormatException ex)
+                                    catch (FormatException)
                                     {
                                         //Console.WriteLine(ex);
                                         return null;
@@ -386,15 +386,16 @@
         Console.WriteLine("Text: " + rawBibTeX);
         Console.WriteLine("Parsing entries...");
 
+        List<BibEntry> entries = BibEntry.ParseAll(rawBibTeX);
+        foreach (BibEntry entry in entries)
+        {
+            Console.WriteLine($"Title: {entry.Title}");
+            Reference refe = ConvertToReference(entry);
+            await Db.SaveReference(refe);
+        }
         try
         {
-            List<BibEntry> entries = BibEntry.ParseAll(rawBibTeX);
-            foreach (BibEntry entry in entries)
-            {
-                Console.WriteLine($"Title: {entry.Title}");
-                Reference refe = ConvertToReference(entry);
-                await Db.SaveReference(refe);
-            }
+            
         }
         catch(ArgumentException e)
         {
@@ -454,13 +455,15 @@
             series = entry.Series ?? string.Empty,
             volume = entry.Volume?.ToString() ?? string.Empty,
             // Other widely used fields
-            doi  = entry.Doi ?? string.Empty,
             url  = entry.Url ?? string.Empty,
             isbn  = entry.Isbn ?? string.Empty,
             issn  = entry.Issn ?? string.Empty,
             //eprint = GetValueFromField(""),
             //urldate = GetValueFromField(""),
         };
+
+        if (entry.Doi != null && entry.Doi.ToString() != "")
+            newReference.doi = entry.Doi.ToString();
 
         return newReference;
     }
