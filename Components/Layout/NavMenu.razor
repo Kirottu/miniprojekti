@@ -38,6 +38,12 @@
         </div>
 
         <div class="nav-item px-3">
+            <button type="button" class="nav-link" command="show-modal" commandfor="import-file">
+                Import BibTeX from file
+            </button>
+        </div>
+
+        <div class="nav-item px-3">
             <button type="button" class="nav-link" @onclick="SidebarActions.RequestExport">
                 <span class="bi export-icon" aria-hidden="true">↓</span> Export BibTeX
             </button>
@@ -83,7 +89,7 @@
         {
             await Db.SaveUser(new User(userID, username));
         }
-        
+
         List<string> formattedAuthors = new();
         foreach (var author in entry.Authors)
         {
