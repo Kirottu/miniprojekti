@@ -195,6 +195,22 @@
                                         </div>
                                     }
                                 }
+                                @{
+                                    var reference = tietokannanViitteet
+                                        .FirstOrDefault(r => r.id.ToString() == viite["id"]);
+                                }
+                                @if (reference?.tags != null && reference.tags.Count > 0)
+                                {
+                                    <div class="mt-2">
+                                        <strong>Tags:</strong>
+                                        <div class="mt-1">
+                                            @foreach (string tag in reference.tags)
+                                            {
+                                                <span class="badge bg-secondary me-1">@tag</span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
                             </td>
                         </tr>
                     }

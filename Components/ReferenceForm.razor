@@ -91,6 +91,31 @@
         }
       </fieldset>
     </div>
+  <div class="reference-form">
+    <fieldset>
+        <legend>Add tags</legend>
+        <label for="addTag">New tag:</label>
+        <input type="text"
+               class="form-control"
+              name="addTag"
+              id="addTag"
+              @bind-value="_tagName" />
+        <p class="error">@tagErrorMsg</p>
+        <button type="button" class="btn btn-outline-primary" @onclick="SaveTagToForm"> Add tag</button>
+        @if (Model?.Tags != null && Model.Tags.Count > 0)
+        {
+          <p><strong>Added tags:</strong></p>
+          @foreach (string tag in Model.Tags)
+          {
+            <div class="listDiv">
+              <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => DeleteTagFromForm(tag)">X</button>
+              <p>@tag</p>
+            </div>
+          }
+        }
+      </fieldset>
+    </div>
+
     <div class="reference-form">
       <input type="submit" class="btn btn-primary" value="@(ReferenceToEdit == null ? "Add reference" : "Save changes")" />
       @if (ReferenceToEdit != null)
@@ -119,6 +144,7 @@
   [Parameter]
   public Reference? ReferenceToEdit { get; set; }
   private Guid? _loadedReferenceId;
+
 
   protected override void OnParametersSet()
   {
@@ -154,6 +180,7 @@
     Model.Key = _key;
     Model.Year = _year.ToString();
     Model.Authors = ReferenceToEdit.authors?.ToList() ?? [];
+    Model.Tags = ReferenceToEdit.tags?.ToList() ?? [];
 
     // Kopioidaan vapaaehtoiset BibTeX-kentät.
     Model.Fields = new Dictionary<string, string>();
@@ -177,6 +204,8 @@
   private string _key = string.Empty;
   private string _authorName = string.Empty;
 
+  private string _tagName = string.Empty;
+  private string tagErrorMsg = string.Empty;
 
   // Standard entry types
   private string[] entryTypes = [
@@ -275,6 +304,7 @@
     )
     {
       authors = Model.Authors,
+      tags = Model.Tags,
       title = Model.Title,
       year = Model.Year,
       address = GetValueFromField("address"),
@@ -326,6 +356,8 @@
     _authorName = string.Empty;
     _fieldName = string.Empty;
     _fieldValue = string.Empty;
+    _tagName = string.Empty;
+    tagErrorMsg = string.Empty;
 
     authorErrorMsg = "";
     fieldErrorMsg = "";
@@ -392,6 +424,37 @@
     Model.Fields.Remove(key);
   }
 
+  private void SaveTagToForm()
+{
+    tagErrorMsg = "";
+
+    string tag = _tagName.Trim();
+
+    if (String.IsNullOrWhiteSpace(tag))
+    {
+        tagErrorMsg = "Tag cannot consist of only whitespace.";
+        return;
+    }
+
+    if (Model == null) return;
+
+    if (Model.Tags.Any(t =>
+        t.Equals(tag, StringComparison.OrdinalIgnoreCase)))
+    {
+        tagErrorMsg = "This tag has already been added.";
+        return;
+    }
+
+    Model.Tags.Add(tag);
+    _tagName = string.Empty;
+  }
+
+  private void DeleteTagFromForm(string tag)
+  {
+      if (Model == null) return;
+      Model.Tags.Remove(tag);
+  }
+
   private string? GetValueFromField(string field)
   {
     string? value = "";
@@ -432,6 +495,8 @@
         [Required(ErrorMessage = "There should be at least 1 author")]
         [MinLength(1, ErrorMessage = "There should be at least 1 author")]
         public List<string> Authors { get; set; } = new List<string>();
+
+        public List<string> Tags { get; set; } = new List<string>();
 
         public Dictionary<String, String> Fields = new Dictionary<string, string>();
 

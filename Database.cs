@@ -272,6 +272,11 @@ public class Database
                 ("$author", author)
             );
         }
+        await ExecuteAsync(
+            c,
+            "DELETE FROM tags WHERE reference = $id",
+            ("$id", reference.id.ToString())
+        );
         foreach (var tag in reference.tags ?? [])
         {
             await ExecuteAsync(
