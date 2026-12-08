@@ -1,0 +1,11 @@
+*** Settings ***
+Library           Browser
+
+*** Test Cases ***
+Suodata Viitteita Hakusanalla
+    New Browser       chromium    headless=True
+    New Page          http://localhost:5133
+    # Jos sovellus ohjaa OIDC-kirjautumiseen, hoida kirjautuminen tässä tai käytä valmiiksi kirjautunutta sessiota
+    Wait For Elements State    input[placeholder*="Filter sources"]    visible
+    Fill Text         input[placeholder*="Filter sources"]    Martin
+    Get Text          table tbody    contains    Martin
