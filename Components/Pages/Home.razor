@@ -188,7 +188,7 @@
 
 @code {
     private string hakusana = "";
-    
+
     private string? expandedReferenceId = null;
 
     private void ToggleDetails(string id)
@@ -275,7 +275,18 @@
     {
         tietokannanViitteet = await Db.GetReferences(userID);
         viitteetOikeat = tietokannanViitteet
-                                .Select((r) => BibManager.DatabaseReferenceToBibEntry(r))
+                                .Select((r) => 
+                                {
+                                    try
+                                    {
+                                        return BibManager.DatabaseReferenceToBibEntry(r);
+                                    }
+                                    catch (FormatException ex)
+                                    {
+                                        //Console.WriteLine(ex);
+                                        return null;
+                                    }
+                                })
                                 .OfType<BibEntry>()
                                 .ToList();
         await InvokeAsync(StateHasChanged);

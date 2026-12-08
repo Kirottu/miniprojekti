@@ -21,6 +21,11 @@ public class SidebarActions
             return null;
         }
         BibEntry? entry = await BibEntry.FromDoiAsync(doiLink);
+        if (entry == null)
+        {
+            return null;
+        }
+        Console.WriteLine(entry.ToBibTeX());
 
         return entry;
     }
