@@ -191,7 +191,7 @@ public class BibManager
             case "misc":
                 return EntryType.Misc;
             default:
-                return null; // Invalid entrytype
+                return EntryType.Misc; // Unknown entrytype
         }
     }
 
