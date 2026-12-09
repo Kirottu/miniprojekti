@@ -86,16 +86,29 @@
             <th>Key</th>
             <th>Type</th>
             <th>Info</th>
+            <th>Tags</th>
             <th style="width: 260px;">Actions</th>
         </tr>
     </thead>
     <tbody>
         @foreach (BibEntry viite in @SuodatetutOikeatViitteet)
         {
+            var reference = tietokannanViitteet
+                .FirstOrDefault(r => r.id.ToString() == viite["id"]);
+
             <tr>
                 <td><code>@viite.Key</code></td>
                 <td>@viite.EntryType</td>
                 <td>@((MarkupString)viite.ToFormattedString(@citationStyle))</td>
+                <td>
+                    @if (reference?.tags != null && reference.tags.Count > 0)
+                    {
+                        @foreach (string tag in reference.tags)
+                        {
+                            <span class="badge bg-secondary me-1">@tag</span>
+                        }
+                    }
+                </td>
                 <td>
                     <button class="btn btn-outline-secondary btn-sm me-1"
                             @onclick='() => ToggleDetails(viite["id"]!)'>
@@ -103,14 +116,14 @@
                     </button>
                     <button class="btn btn-outline-primary btn-sm me-1" @onclick='() => AloitaMuokkaus(viite["id"]!)'>Edit
                     </button>
-                    <button class="btn btn-outline-danger btn-sm" @onclick='() => PoistaViite(viite["id"]!)''>Delete</button>
-                        </td>
-                    </tr>
+                    <button class="btn btn-outline-danger btn-sm" @onclick='() => PoistaViite(viite["id"]!)'>Delete</button>
+                </td>
+            </tr>
 
                     @if (expandedReferenceId == viite["id"])
                     {
                         <tr>
-                            <td colspan="4" class="bg-light p-3">
+                            <td colspan="5" class="bg-light p-3">
                                 <h6>Reference details</h6>
                                 <div><strong>Key:</strong> @viite.Key</div>
                                 <div><strong>Type:</strong> @viite.EntryType</div>
@@ -131,10 +144,7 @@
                                         </div>
                                     }
                                 }
-                                @{
-                                    var reference = tietokannanViitteet
-                                        .FirstOrDefault(r => r.id.ToString() == viite["id"]);
-                                }
+
                                 @if (reference?.tags != null && reference.tags.Count > 0)
                                 {
                                     <div class="mt-2">
@@ -154,13 +164,40 @@
                 </tbody>
             </table>
 
-        <ReferenceForm
-            Username="@username"
-            UserId="@userID"
-            ReferenceToEdit="@referenceToEdit"
-            OnSaved="HandleReferenceSaved" 
-            OnCancelEdit="HandleCancelEdit"/>
+@if (isFormModalOpen || referenceToEdit is not null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5);" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(referenceToEdit is null ? "Add reference" : "Edit reference")
+                    </h5>
+                    <button type="button" class="btn-close" aria-label="Close" @onclick="HandleCancelEdit"></button>
+                </div>
+                <div class="modal-body">
+                    <ReferenceForm
+                        Username="@username"
+                        UserId="@userID"
+                        ReferenceToEdit="@referenceToEdit"
+                        OnSaved="HandleReferenceSaved"
+                        OnCancelEdit="HandleCancelEdit" />
+                </div>
+            </div>
         </div>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <input class="form-control me-2"
+           @bind="hakusana"
+           @bind:event="oninput"
+           placeholder="Filter sources by key, author, title, or type..." />
+    <button type="button" class="btn btn-primary text-nowrap" @onclick="AloitaLisays">
+        Add reference
+    </button>
+</div>
+</div>
 
 @code {
     private string hakusana = "";
@@ -262,21 +299,19 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    private void AloitaMuokkaus(string id)
-    {
-        referenceToEdit = tietokannanViitteet
-            .FirstOrDefault(r => r.id.ToString() == id);
-    }
+
 
     private async Task HandleReferenceSaved()
     {
         referenceToEdit = null;
+        isFormModalOpen = false;
         await UpdateReferences();
     }
 
     private void HandleCancelEdit()
     {
         referenceToEdit = null;
+        isFormModalOpen = false;
     }
 
     private IEnumerable<MockViite> SuodatetutViitteet =>
@@ -353,20 +388,26 @@
         }
     }
 
+    private bool isFormModalOpen = false;
+
+    private void AloitaLisays()
+    {
+        referenceToEdit = null;
+        isFormModalOpen = true;
+    }
+
+
     private Reference ConvertToReference(BibEntry entry)
     {
         return BibManager.ConvertToReference(entry, userID);
     }
 
 
-    private void AloitaMuokkaus(MockViite viite)
+    private void AloitaMuokkaus(string id)
     {
-        muokattavaId = viite.Id;
-        muokkausAvain = viite.Avain;
-        muokkausTyyppi = viite.Tyyppi;
-        muokkausTekijat = viite.Tekijat;
-        muokkausOtsikko = viite.Otsikko;
-        muokkausVuosi = viite.Vuosi;
+        referenceToEdit = tietokannanViitteet
+            .FirstOrDefault(r => r.id.ToString() == id);
+        isFormModalOpen = referenceToEdit is not null;
     }
 
     private void TallennaMuokkaus(int id)

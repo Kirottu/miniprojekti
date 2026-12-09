@@ -129,12 +129,76 @@ public class Database
         await tx.CommitAsync();
     }
 
-    public async Task DeleteUser(String id)
+    public async Task DeleteUser(string id)
     {
         using var c = await Conn();
         using var tx = await c.BeginTransactionAsync();
 
         await ExecuteAsync(c, "DELETE FROM users WHERE id = $id", ("$id", id));
+
+        await tx.CommitAsync();
+    }
+
+    public async Task InitializeAsync()
+    {
+        using var c = await Conn();
+        using var tx = await c.BeginTransactionAsync();
+
+        await ExecuteAsync(
+            c,
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS citations (
+                id TEXT PRIMARY KEY,
+                user TEXT NOT NULL,
+                entrytype TEXT NOT NULL,
+                citekey TEXT NOT NULL,
+                address TEXT,
+                annote TEXT,
+                booktitle TEXT,
+                chapter TEXT,
+                edition TEXT,
+                howpublished TEXT,
+                institution TEXT,
+                journal TEXT,
+                month TEXT,
+                note TEXT,
+                number TEXT,
+                organization TEXT,
+                pages TEXT,
+                publisher TEXT,
+                school TEXT,
+                series TEXT,
+                title TEXT,
+                type TEXT,
+                volume TEXT,
+                year TEXT,
+                doi TEXT,
+                issn TEXT,
+                isbn TEXT,
+                url TEXT,
+                FOREIGN KEY (user) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS authors (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                reference TEXT NOT NULL,
+                author TEXT NOT NULL,
+                FOREIGN KEY (reference) REFERENCES citations(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS tags (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                reference TEXT NOT NULL,
+                tag TEXT NOT NULL,
+                FOREIGN KEY (reference) REFERENCES citations(id) ON DELETE CASCADE
+            );
+            """
+        );
 
         await tx.CommitAsync();
     }

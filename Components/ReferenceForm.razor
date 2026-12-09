@@ -21,7 +21,7 @@
           <option value="">--Select type--</option>
           @foreach (var type in entryTypes)
           {
-              <option value=@type>@type</option>
+              <option id=@type value=@type>@type</option>
           }
         </select>
         <label for="year">Year: </label>
@@ -43,7 +43,7 @@
         <input type="text" class="form-control" @bind-value="_authorName" name="authorName" id="authorName" />
         
       </div>
-      <button type="button" class="btn btn-outline-primary" @onclick="SaveAuthorToForm">Add author</button>
+      <button type="button" id="authorBtn" class="btn btn-outline-primary" @onclick="SaveAuthorToForm">Add author</button>
       <p>@authorErrorMsg</p>
       @if (Model?.Authors != null && Model.Authors.Count > 0)
       {
@@ -117,7 +117,7 @@
     </div>
 
     <div class="reference-form">
-      <input type="submit" class="btn btn-primary" value="@(ReferenceToEdit == null ? "Add reference" : "Save changes")" />
+      <input type="submit" class="btn btn-primary" id="referenceFormSubmit" value="@(ReferenceToEdit == null ? "Add reference" : "Save changes")" />
       @if (ReferenceToEdit != null)
       {
           <button type="button" class="btn btn-secondary ms-2" @onclick="CancelEdit">Cancel
