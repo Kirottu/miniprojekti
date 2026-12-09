@@ -33,16 +33,13 @@ jobs:
       - name: Build
         run: dotnet build --no-restore
 
-      - name: Test
-        run: dotnet test
-        
-      - name: Coverage
-        run: dotnet run --project Tests -- --coverlet
+      - name: Test with coverage
+        run: dotnet test --settings Tests/runsettings.xml --results-directory ./TestResults
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
-          files: ./report.html
+          files: ./TestResults/**/coverage.cobertura.xml
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 

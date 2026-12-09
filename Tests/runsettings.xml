@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>json,cobertura</Format>
+          <Include>[miniprojekti]*</Include>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <DOTNET_TieredCompilation>0</DOTNET_TieredCompilation>
+      <DOTNET_ReadyToRun>0</DOTNET_ReadyToRun>
+      <DOTNET_TieredPGO>0</DOTNET_TieredPGO>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
