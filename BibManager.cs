@@ -159,7 +159,7 @@ public class BibManager
         return newEntry;
     }
 
-    private static EntryType? GetEntryType(string entryType)
+    public static EntryType? GetEntryType(string entryType)
     {
         switch (entryType)
         {

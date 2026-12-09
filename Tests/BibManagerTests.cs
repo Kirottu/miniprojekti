@@ -123,4 +123,35 @@ public class BibManagerTests
     {
         Assert.Null(BibManager.ConvertToBibMonth(month));
     }
+
+    [Theory]
+    [InlineData("Online")]
+    [InlineData("random")]
+    [InlineData("concert")]
+    [InlineData("")]
+    [InlineData(" ")]
+    public async Task GetEntryType_UnofficialInput_ReturnsMisc(string entryType)
+    {
+        Assert.Equal(BibManager.GetEntryType(entryType), EntryType.Misc);
+    }
+
+    [Theory]
+    [InlineData("article")]
+    [InlineData("book")]
+    [InlineData("inproceedings")]
+    [InlineData("conference")]
+    [InlineData("incollection")]
+    [InlineData("inbook")]
+    [InlineData("booklet")]
+    [InlineData("phdthesis")]
+    [InlineData("mastersthesis")]
+    [InlineData("techreport")]
+    [InlineData("manual")]
+    [InlineData("proceedings")]
+    [InlineData("unpublished")]
+    [InlineData("misc")]
+    public async Task GetEntryType_OfficialInput_ReturnCorrectType(string entryType)
+    {
+        Assert.Equal(entryType, BibManager.GetEntryType(entryType).ToString());
+    }
 }
