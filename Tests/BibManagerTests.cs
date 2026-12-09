@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BibSharp;
 using Xunit;
 
@@ -82,5 +83,44 @@ public class BibManagerTests
         var entry = await manager.FromDOI(url);
 
         Assert.Null(entry);
+    }
+
+    [Theory]
+    [InlineData("jan", "jan")]
+    [InlineData("january", "jan")]
+    [InlineData("feb", "feb")]
+    [InlineData("february", "feb")]
+    [InlineData("mar", "mar")]
+    [InlineData("march", "mar")]
+    [InlineData("apr", "apr")]
+    [InlineData("april", "apr")]
+    [InlineData("may", "may")]
+    [InlineData("jun", "jun")]
+    [InlineData("june", "jun")]
+    [InlineData("jul", "jul")]
+    [InlineData("july", "jul")]
+    [InlineData("aug", "aug")]
+    [InlineData("august", "aug")]
+    [InlineData("sep", "sep")]
+    [InlineData("september", "sep")]
+    [InlineData("oct", "oct")]
+    [InlineData("october", "oct")]
+    [InlineData("nov", "nov")]
+    [InlineData("november", "nov")]
+    [InlineData("dec", "dec")]
+    [InlineData("december", "dec")]
+    public async Task ConvertToBibMonth_ValidInput_ReturnMonth(string month, string expected)
+    {
+        Assert.Equal(BibManager.ConvertToBibMonth(month).ToString(), expected);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(".")]
+    [InlineData("invalid")]
+    public async Task ConvertToBibMonth_InvalidInput_ReturnNull(string month)
+    {
+        Assert.Null(BibManager.ConvertToBibMonth(month));
     }
 }
