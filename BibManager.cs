@@ -153,7 +153,8 @@ public class BibManager
         newEntry["id"] = reference.id.ToString();
 
         // Tags
-        newEntry["tags"] = string.Join(";", reference.tags);
+        if (reference.tags != null)
+            newEntry["tags"] = string.Join(";", reference.tags);
 
         return newEntry;
     }
@@ -195,7 +196,7 @@ public class BibManager
         }
     }
 
-    private static Month? ConvertToBibMonth(string? month)
+    public static Month? ConvertToBibMonth(string? month)
     {
         if (month == "jan" || month == "january")
             return Month.January;
@@ -222,5 +223,65 @@ public class BibManager
         if (month == "dec" || month == "december")
             return Month.December;
         return null;
+    }
+
+    /// <summary>
+    /// Converts a BibEntry to Reference.
+    /// </summary>
+    /// <param name="entry">BibEntry to be converted to Reference</param>
+    /// <param name="userID">Owner userID of the reference</param>
+    /// <returns>Reference of the BibEntry</returns>
+    public static Reference ConvertToReference(BibEntry entry, string userID)
+    {
+        List<string> formattedAuthors = new();
+        foreach (var author in entry.Authors)
+        {
+            string[] authorSplit = author.ToDisplayString().Split(',');
+            var sb = new System.Text.StringBuilder();
+            for (int i = authorSplit.Length - 1; i > 0; i--)
+            {
+                sb.Append(authorSplit[i] + " ");
+            }
+            sb.Append(authorSplit[0]);
+            formattedAuthors.Add(sb.ToString());
+        }
+
+        Reference newReference = new Reference(Guid.NewGuid(), userID, entry.EntryType, entry.Key)
+        {
+            tags = new List<string>(),
+            authors = formattedAuthors,
+            title = entry.Title ?? string.Empty,
+            year = entry.Year.ToString(),
+            address = entry.Address ?? string.Empty,
+            annote = entry.Annote ?? string.Empty,
+            booktitle = entry.BookTitle ?? string.Empty,
+            chapter = entry.Chapter ?? string.Empty,
+            //crossref = GetValueFromField(""),
+            edition = entry.Edition ?? string.Empty,
+            //editor = GetValueFromField(""),
+            howpublished = entry.HowPublished ?? string.Empty,
+            institution = entry.Institution ?? string.Empty,
+            journal = entry.Journal ?? string.Empty,
+            month = entry.Month ?? string.Empty,
+            note = entry.Note ?? string.Empty,
+            number = entry.Number ?? string.Empty,
+            organization = entry.Organization ?? string.Empty,
+            pages = entry.Pages?.ToString() ?? string.Empty,
+            publisher = entry.Publisher ?? string.Empty,
+            school = entry.School ?? string.Empty,
+            series = entry.Series ?? string.Empty,
+            volume = entry.Volume?.ToString() ?? string.Empty,
+            // Other widely used fields
+            url = entry.Url ?? string.Empty,
+            isbn = entry.Isbn ?? string.Empty,
+            issn = entry.Issn ?? string.Empty,
+            //eprint = GetValueFromField(""),
+            //urldate = GetValueFromField(""),
+        };
+
+        if (entry.Doi != null && entry.Doi.ToString() != "")
+            newReference.doi = entry.Doi.ToString();
+
+        return newReference;
     }
 }
