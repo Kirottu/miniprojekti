@@ -4,7 +4,7 @@ Backlog
 https://docs.google.com/spreadsheets/d/1KE2dFqVVBGNNGbfewPiMjXgGZsPpuXjqI6NuIx-8sjQ/edit?usp=sharing
 
 [![.NET](https://github.com/Kirottu/miniprojekti/actions/workflows/dotnet.yml/badge.svg)](https://github.com/Kirottu/miniprojekti/actions/workflows/dotnet.yml)
-
+[![codecov](https://codecov.io/github/Kirottu/miniprojekti/graph/badge.svg?token=NLY2QI5766)](https://codecov.io/github/Kirottu/miniprojekti)
 
 ## Installation
 
