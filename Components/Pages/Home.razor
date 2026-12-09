@@ -310,7 +310,7 @@
                                     }
                             ) ||
                             (v.Title != null ? v.Title!.Contains(hsana, StringComparison.OrdinalIgnoreCase) : false) ||
-                            (v["tags"] != null ? v["tags"].Split(";")
+                            (v["tags"] != null ? v["tags"]!.Split(";")
                                 .Any(
                                     (string tag) =>
                                     {
