@@ -56,7 +56,7 @@
 -->
 
 
-<!-- Format selector, not fully implemented yet -->
+<!-- Format selector -->
 <div class="mt-4">
     <h2>Select citation style</h2>
     <fieldset class="segmented-pill">
@@ -246,9 +246,12 @@
                                     {
                                         return BibManager.DatabaseReferenceToBibEntry(r);
                                     }
-                                    catch (FormatException)
+                                    catch (FormatException ex)
                                     {
-                                        //Console.WriteLine(ex);
+                                        Console.WriteLine("------------");
+                                        Console.WriteLine($"Error on: {r.title}");
+                                        Console.WriteLine(ex);
+                                        Console.WriteLine("------------");
                                         return null;
                                     }
                                 })
