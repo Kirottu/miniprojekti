@@ -154,4 +154,29 @@ public class BibManagerTests
     {
         Assert.Equal(entryType, BibManager.GetEntryType(entryType).ToString());
     }
+
+    [Theory]
+    [InlineData("article", "2025", "34")]
+    [InlineData("article", null, "34")]
+    [InlineData("article", "2025", null)]
+    [InlineData("article", null, null)]
+    [InlineData("article", "", "34")]
+    [InlineData("article", "2025", "")]
+    [InlineData("article", "", "")]
+    [InlineData("article", null, "")]
+    [InlineData("article", "", null)]
+    public async Task DatabaseReferenceToBibEntry_ValidInput_DoesNotReturnNull(
+        string entryType,
+        string? year,
+        string? volume
+    )
+    {
+        var reference = new Reference(new Guid(), "userID", entryType, "citeKey")
+        {
+            year = year,
+            volume = volume,
+        };
+        var bibEntry = BibManager.DatabaseReferenceToBibEntry(reference);
+        Assert.NotNull(bibEntry);
+    }
 }
