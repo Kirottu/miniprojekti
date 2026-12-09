@@ -35,14 +35,16 @@
 </div>
 
 <!-- BibTeX Import Modal -->
-<dialog id="import-file">
+<dialog id="import-file" class="import-modal">
   <h3>Paste BibTeX file here:</h3>
   <form method="post" @onsubmit="HandleBibTeXImportFromFile" @formname="import-from-file">
     <textarea id="bibtex-area" name="BibTeXContent" @bind="BibTeXContent" rows="30" cols="50"></textarea>
     <br />
-    <input type="submit" value="Submit">
+    <div class="left-right-buttons">
+        <input type="submit" value="Submit">
+        <button type="button" commandfor="import-file" command="close">Close</button>
+    </div>
   </form>
-  <button commandfor="import-file" command="close">Close</button>
 </dialog>
 
 <!-- Use to create mockup data quickly 
@@ -331,20 +333,15 @@
     private async Task HandleBibTeXImportFromFile()
     {
         string rawBibTeX = BibTeXContent ?? string.Empty;
-        Console.WriteLine("Text: " + rawBibTeX.Length);
-        Console.WriteLine("Text: " + rawBibTeX);
-        Console.WriteLine("Parsing entries...");
-
-        List<BibEntry> entries = BibEntry.ParseAll(rawBibTeX);
-        foreach (BibEntry entry in entries)
-        {
-            Console.WriteLine($"Title: {entry.Title}");
-            Reference refe = ConvertToReference(entry);
-            await Db.SaveReference(refe);
-        }
         try
         {
-            
+            List<BibEntry> entries = BibEntry.ParseAll(rawBibTeX);
+            foreach (BibEntry entry in entries)
+            {
+                Console.WriteLine($"Title: {entry.Title}");
+                Reference refe = ConvertToReference(entry);
+                await Db.SaveReference(refe);
+            }
         }
         catch(ArgumentException e)
         {
