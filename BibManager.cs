@@ -78,8 +78,14 @@ public class BibManager
             BookTitle = reference.booktitle, // For inproceedings, incollection
 
             // Publication details
-            Year = reference.year == null ? null : int.Parse(reference.year),
-            Volume = reference.volume == null ? null : int.Parse(reference.volume),
+            Year =
+                (reference.year == null || reference.year.Trim() == "")
+                    ? null
+                    : int.Parse(reference.year),
+            Volume =
+                (reference.volume == null || reference.volume.Trim() == "")
+                    ? null
+                    : int.Parse(reference.volume),
             Number = reference.number,
             // TODO: reference.pages implementation not clear yet
             // Pages = new PageRange(10, 25),
@@ -145,6 +151,9 @@ public class BibManager
         }
 
         newEntry["id"] = reference.id.ToString();
+
+        // Tags
+        newEntry["tags"] = string.Join(";", reference.tags);
 
         return newEntry;
     }
