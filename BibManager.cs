@@ -71,7 +71,7 @@ public class BibManager
             return null;
         BibEntry newEntry = new BibEntry(entryType.Value)
         {
-            // Copied from https://github.com/AndreyAkinshin/BibSharp
+            // Based on https://github.com/AndreyAkinshin/BibSharp
             // Bibliographic information
             Title = reference.title,
             Journal = reference.journal,
