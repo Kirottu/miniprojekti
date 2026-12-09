@@ -34,12 +34,15 @@ jobs:
         run: dotnet build --no-restore
 
       - name: Test
-        run: dotnet test --no-build --collect:"XPlat Code Coverage" --results-directory ./TestResults
+        run: dotnet test
+        
+      - name: Coverage
+        run: dotnet run --project Tests -- --coverlet
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
-          files: ./TestResults/**/coverage.cobertura.xml
+          files: ./report.html
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
