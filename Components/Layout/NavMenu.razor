@@ -114,7 +114,7 @@
             tags = new List<string>(),
             authors = formattedAuthors,
             title = entry.Title ?? string.Empty,
-            year = entry.Year?.ToString() ?? "-1",
+            year = entry.Year?.ToString() ?? string.Empty,
             address = entry.Address ?? string.Empty,
             annote = entry.Annote ?? string.Empty,
             booktitle = entry.BookTitle ?? string.Empty,
@@ -133,7 +133,7 @@
             publisher = entry.Publisher ?? string.Empty,
             school = entry.School ?? string.Empty,
             series = entry.Series ?? string.Empty,
-            volume = entry.Volume?.ToString() ?? "-1",
+            volume = entry.Volume?.ToString() ?? String.Empty,
             // Other widely used fields
             doi  = entry.Doi ?? string.Empty,
             url  = entry.Url ?? string.Empty,

@@ -25,7 +25,7 @@ public class SidebarActions
         {
             return null;
         }
-        Console.WriteLine("Volume: " + entry.Volume);
+
         Console.WriteLine(entry.ToBibTeX());
 
         return entry;
