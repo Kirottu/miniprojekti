@@ -35,7 +35,6 @@
 </div>
 
 <!-- BibTeX Import Modal -->
-<button command="show-modal" commandfor="import-file">Open dialog</button>
 <dialog id="import-file">
   <h3>Paste BibTeX file here:</h3>
   <form method="post" @onsubmit="HandleBibTeXImportFromFile" @formname="import-from-file">
@@ -45,18 +44,6 @@
   </form>
   <button commandfor="import-file" command="close">Close</button>
 </dialog>
-
-<!--
-<form method="post" @onsubmit="HandleSubmit" @formname="starship-plain-form">
-    <fieldset>
-        <div class="doi-input-div">
-            <label for="doi-input" class="input-label">Import with doi:</label>
-        </div>
-        <input type="text" placeholder="Doi link" class="doi-input" @bind-value="_doiLink"/>
-        <button type="submit" class="doi-submit">Import</button>
-    </fieldset>
-</form>
--->
 
 <!-- Use to create mockup data quickly 
 <div class="mt-4">
@@ -68,59 +55,6 @@
 </div>
 -->
 
-<!-- Previous implementation
-<table class="table table-striped align-middle">
-    <thead>
-        <tr>
-            <th>Key</th>
-            <th>Type</th>
-            <th>Author</th>
-            <th>Title</th>
-            <th>Year</th>
-            <th style="width: 180px;">Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (MockViite viite in SuodatetutViitteet)
-        {
-            if (muokattavaId == viite.Id)
-            {
-                <tr>
-                    <td><input class="form-control form-control-sm" @bind="muokkausAvain" /></td>
-                    <td>
-                        <select class="form-select form-select-sm" @bind="muokkausTyyppi">
-                            <option value="article">article</option>
-                            <option value="book">book</option>
-                            <option value="inproceedings">inproceedings</option>
-                        </select>
-                    </td>
-                    <td><input class="form-control form-control-sm" @bind="muokkausTekijat" /></td>
-                    <td><input class="form-control form-control-sm" @bind="muokkausOtsikko" /></td>
-                    <td><input type="number" class="form-control form-control-sm" @bind="muokkausVuosi" /></td>
-                    <td>
-                        <button class="btn btn-success btn-sm me-1" @onclick="() => TallennaMuokkaus(viite.Id)">Save</button>
-                        <button class="btn btn-secondary btn-sm" @onclick="PeruutaMuokkaus">Cancel</button>
-                    </td>
-                </tr>
-            }
-            else
-            {
-                <tr>
-                    <td><code>@viite.Avain</code></td>
-                    <td>@viite.Tyyppi</td>
-                    <td>@viite.Tekijat</td>
-                    <td>@viite.Otsikko</td>
-                    <td>@viite.Vuosi</td>
-                    <td>
-                        <button class="btn btn-outline-primary btn-sm me-1" @onclick="() => AloitaMuokkaus(viite)">Edit</button>
-                        <button class="btn btn-outline-danger btn-sm" @onclick="() => PoistaViite(viite.Id)">Delete</button>
-                    </td>
-                </tr>
-            }
-        }
-    </tbody>
-</table>
--->
 
 <!-- Format selector, not fully implemented yet -->
 <div class="mt-4">
@@ -300,19 +234,6 @@
         ReferenceEvents.OnReferencesChanged += UpdateReferences;
         await UpdateReferences();
         SidebarActions.ExportRequested += ExportBibTeX;
-
-        /* Old implementation
-        viitteet = tietokannanViitteet.Select((v, index) =>
-        new MockViite(
-        index + 1,
-        v.citekey,
-        v.entrytype,
-        string.Join(" and ", v.authors ?? []),
-        v.title ?? "",
-        int.TryParse(v.year, out var year) ? year : 0
-        )
-        ).ToList();
-        */
     }
 
     private async Task UpdateReferences()
