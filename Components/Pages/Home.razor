@@ -307,7 +307,16 @@
                                         return false;
                                     }
                             ) ||
-                            (v.Title != null ? v.Title!.Contains(hsana, StringComparison.OrdinalIgnoreCase) : false)
+                            (v.Title != null ? v.Title!.Contains(hsana, StringComparison.OrdinalIgnoreCase) : false) ||
+                            (v["tags"] != null ? v["tags"].Split(";")
+                                .Any(
+                                    (string tag) =>
+                                    {
+                                        if (tag.Contains(hsana, StringComparison.OrdinalIgnoreCase)) return true;
+                                        return false;
+                                    }
+                                )
+                            : false)
                         )
                         {
                             validAmount++;
